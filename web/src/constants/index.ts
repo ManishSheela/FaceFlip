@@ -1,5 +1,4 @@
 import type {
-	FeatureCard,
 	GenderPref,
 	MatchEndReason,
 	MediaErrorCode,
@@ -81,30 +80,6 @@ export const GENDER_TO_SOCKET: Record<UserGender, SocketGender> = {
 	female: "female",
 	random: "other",
 };
-
-export const FEATURE_CARDS: FeatureCard[] = [
-	{
-		kicker: "Safe",
-		title: "Moderated",
-		body: "Report and block tools keep every session respectful.",
-	},
-	{
-		kicker: "Fast",
-		title: "Instant match",
-		body: "Get matched with someone new in seconds.",
-	},
-	{
-		kicker: "Open",
-		title: "No signup",
-		body: "Jump in as a guest, no account needed.",
-	},
-	{
-		kicker: "Premium",
-		title: "Gender filter",
-		body: "Choose who you meet with a weekly or monthly pass.",
-		premium: true,
-	},
-];
 
 export const GENDER_PREF_LABELS: Record<GenderPref, string> = {
 	male: "Male",

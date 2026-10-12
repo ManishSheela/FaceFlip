@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { BlueprintFrame } from "./blueprint-frame";
+import { Card } from "./card";
 
 interface SectionCardProps {
   /** Uppercase kicker label shown in the header. */
@@ -12,10 +12,6 @@ interface SectionCardProps {
   bodyClassName?: string;
 }
 
-/**
- * A blueprint card with a bordered header (icon + kicker) and a padded body.
- * Used for every card on the Settings screen and the Friends lists.
- */
 export function SectionCard({
   kicker,
   icon,
@@ -24,12 +20,12 @@ export function SectionCard({
   bodyClassName,
 }: SectionCardProps) {
   return (
-    <BlueprintFrame className={cn("shadow-elev-sm", className)}>
+    <Card className={cn("shadow-elev-sm", className)}>
       <div className="flex items-center gap-2 border-b border-divider px-4 py-2.5">
         {icon && <span className="text-accent">{icon}</span>}
         <span className="card-kicker">{kicker}</span>
       </div>
       <div className={cn("p-4", bodyClassName)}>{children}</div>
-    </BlueprintFrame>
+    </Card>
   );
 }

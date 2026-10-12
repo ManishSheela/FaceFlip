@@ -4,15 +4,19 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { ROUTES } from "@/constants";
+import {
+	AGE_CONFIRM_LABEL,
+	AGE_CONFIRM_REQUIRED,
+	LANDING_HERO,
+} from "@/constants/landing";
 import { loadAgeConfirmed, saveAgeConfirmed } from "@/lib/utils";
 import { useSession } from "@/hooks/use-session";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
-import { ToggleRow } from "@/components/blueprint/toggle-row";
 
 export function AgeGate() {
 	const router = useRouter();
 	const { isAuthenticated } = useSession();
 	const [ageConfirmed, setAgeConfirmed] = useState(false);
+	const [showRequired, setShowRequired] = useState(false);
 
 	useEffect(() => {
 		setAgeConfirmed(loadAgeConfirmed());
@@ -21,33 +25,43 @@ export function AgeGate() {
 	const confirm = (checked: boolean) => {
 		setAgeConfirmed(checked);
 		saveAgeConfirmed(checked);
+		if (checked) setShowRequired(false);
+	};
+
+	const start = () => {
+		if (!ageConfirmed) {
+			setShowRequired(true);
+			return;
+		}
+		router.push(isAuthenticated ? ROUTES.call : ROUTES.auth);
 	};
 
 	return (
-		<div className="w-full max-w-[480px] text-left">
-			<div className="relative border border-divider">
-				<CornerBrackets />
-				<div className="bg-surface p-4">
-					<ToggleRow
-						title="I'm 18 or older"
-						description="You must be an adult to use FaceFliip."
-						checked={ageConfirmed}
-						onCheckedChange={confirm}
-					/>
-				</div>
+		<div className="flex w-full max-w-[460px] flex-col gap-4">
+			<button
+				type="button"
+				onClick={start}
+				className="bg-brand-gradient flex h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-pill border-none font-heading text-lg font-semibold text-white shadow-elev-cta transition-transform hover:-translate-y-0.5 active:translate-y-0"
+			>
+				{LANDING_HERO.cta}
+				<ArrowRight className="h-5 w-5" strokeWidth={2.2} />
+			</button>
 
-				<button
-					type="button"
-					disabled={!ageConfirmed}
-					onClick={() =>
-						router.push(isAuthenticated ? ROUTES.call : ROUTES.auth)
-					}
-					className="flex w-full cursor-pointer items-center justify-center gap-2.5 border-none bg-accent px-4 py-4 font-heading text-base font-bold text-on-accent shadow-elev-cta transition-colors hover:bg-accent-600 disabled:cursor-not-allowed disabled:opacity-45"
-				>
-					Flip into something real
-					<ArrowRight className="h-4 w-4" strokeWidth={2.2} />
-				</button>
-			</div>
+			<label className="flex cursor-pointer items-center gap-3 text-sm">
+				<input
+					type="checkbox"
+					checked={ageConfirmed}
+					onChange={(event) => confirm(event.target.checked)}
+					className="h-5 w-5 flex-none cursor-pointer rounded accent-[var(--color-accent)]"
+				/>
+				{AGE_CONFIRM_LABEL}
+			</label>
+
+			{showRequired && (
+				<p role="alert" className="m-0 text-sm text-amber">
+					{AGE_CONFIRM_REQUIRED}
+				</p>
+			)}
 		</div>
 	);
 }

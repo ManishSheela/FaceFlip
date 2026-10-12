@@ -2,8 +2,7 @@
 
 import { Flag, MessageSquare, Mic, MicOff, Video, VideoOff } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
-import { Tag } from "@/components/blueprint/tag";
+import { Tag } from "@/components/ui/tag";
 
 interface CallControlBarProps {
 	micOn: boolean;
@@ -36,8 +35,7 @@ export function CallControlBar({
 	onReport,
 }: CallControlBarProps) {
 	return (
-		<div className="absolute bottom-4 left-1/2 z-[2] flex -translate-x-1/2 items-center gap-4 bg-black/70 px-8 py-2 backdrop-blur-[10px] sm:left-1/4">
-			<CornerBrackets size={10} color="var(--color-accent-400)" />
+		<div className="absolute bottom-4 left-1/2 z-[2] flex -translate-x-1/2 items-center gap-4 rounded-[28px] border border-white/10 bg-black/60 px-7 py-3 backdrop-blur-xl sm:left-1/4">
 			<div className="flex flex-col items-center gap-1.5">
 				<button
 					type="button"
@@ -75,7 +73,7 @@ export function CallControlBar({
 					type="button"
 					onClick={onNext}
 					title="Flip again"
-					className="flex h-[68px] w-[68px] cursor-pointer flex-col items-center justify-center rounded-full border-none bg-accent text-center font-heading text-[11px] font-bold leading-[1.3] text-on-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
+					className="bg-brand-gradient flex h-[68px] w-[68px] cursor-pointer flex-col items-center justify-center rounded-full border-none text-center font-heading text-[11px] font-bold leading-[1.3] text-white shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
 				>
 					<span>Flip</span>
 					<span>again</span>

@@ -8,7 +8,7 @@ import { GENDER_PREF_OPTIONS, ROUTES, USER_GENDER_OPTIONS } from "@/constants";
 import { useSession, useSessionActions } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { BlueprintFrame } from "@/components/blueprint/blueprint-frame";
+import { Card } from "@/components/ui/card";
 import { CenteredScreen } from "@/components/layout/centered-screen";
 import type { UserGender } from "@/types";
 
@@ -34,7 +34,7 @@ export default function OnboardingPage() {
 
 	return (
 		<CenteredScreen maxWidth={560} background>
-			<BlueprintFrame className="flex flex-col gap-[22px] p-5 shadow-elev-md sm:p-7">
+			<Card className="flex flex-col gap-6 p-6 sm:p-8">
 				<div className="flex items-center justify-between">
 					<h2 className="m-0">Quick setup</h2>
 					<span className="font-heading text-xs text-muted">
@@ -61,7 +61,7 @@ export default function OnboardingPage() {
 								Premium only
 							</span>
 						</div>
-						<div className="mt-2.5 flex items-center justify-between gap-3 rounded-md bg-amber-tint px-3.5 py-3">
+						<div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-amber-tint px-4 py-3">
 							<p className="m-0 text-xs">Guests always match with everyone.</p>
 							<Button
 								asChild
@@ -86,7 +86,7 @@ export default function OnboardingPage() {
 									type="button"
 									onClick={() => setSelectedGender(option.value)}
 									className={cn(
-										"flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-3.5 py-2.5 text-[13px] font-semibold transition-colors",
+										"flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 py-3 text-[13px] font-semibold transition-colors",
 										active
 											? "border-accent bg-accent-100 text-accent-800"
 											: "border-divider bg-surface text-text hover:border-[color-mix(in_srgb,var(--color-text)_35%,transparent)]",
@@ -100,7 +100,7 @@ export default function OnboardingPage() {
 					</div>
 				</div>
 
-				<div className="flex items-center justify-between border-t border-divider pt-3.5">
+				<div className="flex items-center justify-between pt-1">
 					<Button asChild variant="ghost" size="sm" className="px-0">
 						<Link href={ROUTES.auth}>
 							<ChevronLeft className="h-[13px] w-[13px]" strokeWidth={1.5} />
@@ -119,7 +119,7 @@ export default function OnboardingPage() {
 						<ChevronRight className="h-4 w-4" strokeWidth={2.2} />
 					</Button>
 				</div>
-			</BlueprintFrame>
+			</Card>
 		</CenteredScreen>
 	);
 }

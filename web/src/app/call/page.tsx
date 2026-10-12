@@ -7,7 +7,6 @@ import { MEDIA_ERROR_MESSAGES, ROUTES } from "@/constants";
 import { useCall } from "@/hooks/use-call";
 import { useSession, useSessionActions } from "@/hooks/use-session";
 import { Button } from "@/components/ui/button";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
 import { EndCallDialog } from "@/components/dialogs/end-call-dialog";
 import { PremiumGateDialog } from "@/components/dialogs/premium-gate-dialog";
 import { ReportDialog } from "@/components/dialogs/report-dialog";
@@ -84,9 +83,8 @@ export default function CallPage() {
 				type="button"
 				onClick={() => setEndOpen(true)}
 				aria-label="Exit"
-				className="absolute left-3.5 top-3.5 z-10 flex h-8 cursor-pointer items-center gap-1.5 border border-white/10 bg-black/50 px-3 text-xs font-semibold text-white backdrop-blur-md"
+				className="absolute left-3.5 top-3.5 z-10 flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-black/50 px-4 text-xs font-semibold text-white backdrop-blur-md"
 			>
-				<CornerBrackets size={5} color="var(--color-accent-400)" />
 				<LogOut className="h-3.5 w-3.5 text-red" strokeWidth={2.2} />
 				Exit
 			</button>

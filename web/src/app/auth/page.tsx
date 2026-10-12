@@ -8,7 +8,7 @@ import { AUTH_ERROR_MESSAGES, ROUTES } from "@/constants";
 import { useSessionActions } from "@/hooks/use-session";
 import { startGoogleLogin } from "@/lib/api-service";
 import { Button } from "@/components/ui/button";
-import { BlueprintFrame } from "@/components/blueprint/blueprint-frame";
+import { Card } from "@/components/ui/card";
 import { CenteredScreen } from "@/components/layout/centered-screen";
 import { GoogleIcon } from "@/components/icons/google-icon";
 
@@ -35,9 +35,9 @@ function Auth() {
 
 	return (
 		<CenteredScreen maxWidth={440} background>
-			<BlueprintFrame className="flex flex-col gap-[17px] p-5 shadow-elev-md">
-				<div className="flex flex-col gap-1.5 border-b border-divider pb-3.5">
-					<h2 className="m-0 mt-1.5">Join the conversation</h2>
+			<Card className="flex flex-col gap-5 p-7">
+				<div className="flex flex-col gap-1.5">
+					<h2 className="m-0">Join the conversation</h2>
 					<p className="text-muted m-0 text-sm">
 						Sign in to save your preferences and unlock gender matching.
 					</p>
@@ -47,7 +47,7 @@ function Auth() {
 					<Button
 						variant="primary"
 						block
-						className="h-[52px] justify-start gap-3 px-3.5"
+						className="h-[52px] justify-center gap-3"
 						onClick={startGoogleLogin}
 					>
 						<GoogleIcon />
@@ -67,7 +67,7 @@ function Auth() {
 					<Button
 						variant="secondary"
 						block
-						className="h-[52px] justify-start gap-3 px-3.5"
+						className="h-[52px] justify-center gap-3"
 						onClick={continueAsGuest}
 					>
 						<User className="h-[18px] w-[18px]" strokeWidth={1.5} />
@@ -75,7 +75,7 @@ function Auth() {
 					</Button>
 				</div>
 
-				<div className="flex items-center justify-between border-t border-divider pt-1.5">
+				<div className="flex items-center justify-between pt-1.5">
 					<Button asChild variant="ghost" size="sm" className="px-0">
 						<Link href={ROUTES.landing}>
 							<ChevronLeft className="h-[13px] w-[13px]" strokeWidth={1.5} />
@@ -84,7 +84,7 @@ function Auth() {
 					</Button>
 					<span className="text-muted text-xs">No credit card required</span>
 				</div>
-			</BlueprintFrame>
+			</Card>
 		</CenteredScreen>
 	);
 }

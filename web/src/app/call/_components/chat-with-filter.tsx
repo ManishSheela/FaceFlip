@@ -3,7 +3,6 @@
 import { Lock } from "lucide-react";
 import { GENDER_PREF_OPTIONS, PREMIUM_GATED_GENDER_PREFS } from "@/constants";
 import { cn } from "@/lib/utils";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
 import type { GenderPref } from "@/types";
 
 const ORDER: GenderPref[] = ["random", "male", "female"];
@@ -26,8 +25,7 @@ export function ChatWithFilter({
 	onLockedSelect,
 }: ChatWithFilterProps) {
 	return (
-		<div className="absolute right-3.5 top-3.5 z-20 flex h-8 items-center gap-1.5 border border-white/10 bg-black/50 py-0 pl-3 pr-1.5 backdrop-blur-md">
-			<CornerBrackets size={6} color="var(--color-accent-400)" />
+		<div className="absolute right-3.5 top-3.5 z-20 flex h-9 items-center gap-1.5 rounded-full border border-white/10 bg-black/50 py-0 pl-3.5 pr-1.5 backdrop-blur-md">
 			<span className="mr-0.5 font-heading text-[9px] uppercase tracking-[0.08em] text-call-muted">
 				Chat with
 			</span>

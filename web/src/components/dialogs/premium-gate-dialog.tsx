@@ -10,7 +10,6 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
 import { PlanCard, type PlanCardData } from "@/components/premium/plan-card";
 
 interface PremiumGateDialogProps {
@@ -30,8 +29,7 @@ export function PremiumGateDialog({ open, onOpenChange }: PremiumGateDialogProps
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="max-w-[480px] gap-0 px-5 pb-8 pt-11">
 				<DialogHeader className="mb-6 items-center text-center">
-					<div className="relative mb-5 flex h-[52px] w-[52px] items-center justify-center border border-accent-400 bg-accent-100">
-						<CornerBrackets size={6} />
+					<div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-100">
 						<Crown className="h-[22px] w-[22px] text-accent" strokeWidth={1.5} />
 					</div>
 					<DialogTitle className="font-heading text-[26px] uppercase tracking-[0.01em]">

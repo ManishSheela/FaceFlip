@@ -62,7 +62,7 @@ export function StrangerChatPanel({
 	};
 
 	return (
-		<aside className="pointer-events-auto absolute bottom-0 left-0 right-0 z-20 flex flex-col gap-2 border-t border-white/[0.08] bg-black/55 p-3.5 backdrop-blur-[10px] sm:left-1/2">
+		<aside className="pointer-events-auto absolute bottom-0 left-0 right-0 z-20 flex flex-col gap-2 rounded-t-2xl border-t border-white/[0.08] bg-black/60 p-3.5 backdrop-blur-xl sm:left-1/2">
 			<div className="flex h-40 flex-col gap-1.5 overflow-y-auto pr-1">
 				{messages.length === 0 && !partnerTyping && (
 					<p className="m-auto text-center text-xs text-call-muted">
@@ -128,9 +128,9 @@ export function StrangerChatPanel({
 					type="submit"
 					disabled={!input.trim()}
 					aria-label="Send message"
-					className="flex h-8 w-8 flex-none cursor-pointer items-center justify-center rounded-full border-none bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+					className="bg-brand-gradient flex h-9 w-9 flex-none cursor-pointer items-center justify-center rounded-full border-none disabled:cursor-not-allowed disabled:opacity-50"
 				>
-					<Send className="h-3.5 w-3.5 text-on-accent" strokeWidth={2.2} />
+					<Send className="h-3.5 w-3.5 text-white" strokeWidth={2.2} />
 				</button>
 			</form>
 		</aside>

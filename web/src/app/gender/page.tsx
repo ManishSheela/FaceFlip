@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { GENDER_PREF_OPTIONS, PREMIUM_GATED_GENDER_PREFS, ROUTES } from "@/constants";
 import { useSession, useSessionActions } from "@/hooks/use-session";
 import { Button } from "@/components/ui/button";
-import { BlueprintFrame } from "@/components/blueprint/blueprint-frame";
-import { SegmentedControl } from "@/components/blueprint/segmented-control";
+import { Card } from "@/components/ui/card";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CenteredScreen } from "@/components/layout/centered-screen";
 import { PremiumGateDialog } from "@/components/dialogs/premium-gate-dialog";
 import type { GenderPref } from "@/types";
@@ -19,7 +19,7 @@ export default function GenderPage() {
 
   return (
     <CenteredScreen maxWidth={420} background>
-      <BlueprintFrame className="flex flex-col gap-[17px] p-5 shadow-elev-md">
+      <Card className="flex flex-col gap-6 p-7">
         <div>
           <h2 className="m-0 mb-1">Who do you want to meet?</h2>
           <p className="text-muted m-0 text-sm">
@@ -45,7 +45,7 @@ export default function GenderPage() {
         >
           Continue
         </Button>
-      </BlueprintFrame>
+      </Card>
 
       <PremiumGateDialog open={gateOpen} onOpenChange={setGateOpen} />
     </CenteredScreen>

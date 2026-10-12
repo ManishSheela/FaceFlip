@@ -19,13 +19,6 @@ export type ReportReason =
 	| "underage"
 	| "other";
 
-export interface FeatureCard {
-	kicker: string;
-	title: string;
-	body: string;
-	premium?: boolean;
-}
-
 export interface GoogleProfile {
 	id: string;
 	name: string;

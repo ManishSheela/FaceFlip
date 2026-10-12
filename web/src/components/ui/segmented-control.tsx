@@ -21,10 +21,6 @@ interface SegmentedControlProps<T extends string> {
   "aria-label"?: string;
 }
 
-/**
- * The `.seg` segmented control: a hairline-bordered row of options where the
- * active one fills with the accent colour. Generic over its value type.
- */
 export function SegmentedControl<T extends string>({
   options,
   value,
@@ -39,7 +35,7 @@ export function SegmentedControl<T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       className={cn(
-        "inline-flex overflow-hidden rounded-md border border-divider",
+        "inline-flex gap-1 rounded-pill border border-divider bg-neutral-100 p-1",
         className,
       )}
     >
@@ -56,12 +52,11 @@ export function SegmentedControl<T extends string>({
               locked ? onLockedSelect?.(option.value) : onValueChange(option.value)
             }
             className={cn(
-              "inline-flex items-center gap-1.5 px-3 py-[7px] text-[13px] transition-colors",
-              "border-l border-divider first:border-l-0 cursor-pointer",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
+              "inline-flex items-center gap-1.5 rounded-pill px-4 py-1.5 text-[13px] font-medium transition-colors",
+              "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
               active
-                ? "bg-accent text-on-accent"
-                : "text-text hover:bg-[color-mix(in_srgb,var(--color-text)_7%,transparent)]",
+                ? "bg-accent text-on-accent shadow-elev-sm"
+                : "text-text hover:bg-[color-mix(in_srgb,var(--color-text)_8%,transparent)]",
             )}
           >
             {option.label}

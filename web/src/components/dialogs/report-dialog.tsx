@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ToggleRow } from "@/components/blueprint/toggle-row";
+import { ToggleRow } from "@/components/ui/toggle-row";
 
 interface ReportDialogProps {
   open: boolean;

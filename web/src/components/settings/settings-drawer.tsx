@@ -17,10 +17,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { Avatar } from "@/components/blueprint/avatar";
-import { Tag } from "@/components/blueprint/tag";
-import { SectionCard } from "@/components/blueprint/section-card";
-import { SegmentedControl } from "@/components/blueprint/segmented-control";
+import { Avatar } from "@/components/ui/avatar";
+import { Tag } from "@/components/ui/tag";
+import { SectionCard } from "@/components/ui/section-card";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { GoogleIcon } from "@/components/icons/google-icon";
 
 const ICON = { className: "h-[13px] w-[13px]", strokeWidth: 1.5 } as const;

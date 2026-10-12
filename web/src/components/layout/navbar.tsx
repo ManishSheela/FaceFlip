@@ -11,7 +11,7 @@ import { LogoMark } from "@/components/icons/logo-mark";
 import { SettingsDrawer } from "@/components/settings/settings-drawer";
 
 const NAV_ICON_BUTTON =
-	"relative flex h-[34px] w-[34px] flex-none cursor-pointer items-center justify-center rounded-[9px] border border-divider bg-surface transition-colors hover:bg-neutral-100";
+	"relative flex h-9 w-9 flex-none cursor-pointer items-center justify-center rounded-full border border-divider bg-surface transition-colors hover:bg-neutral-100";
 
 export function Navbar() {
 	const router = useRouter();
@@ -25,22 +25,17 @@ export function Navbar() {
 
 	return (
 		<>
-			<header className="sticky top-0 z-30 flex h-14 flex-none items-center justify-between gap-2 bg-surface px-4 shadow-[0_1px_0_var(--color-divider),0_4px_20px_color-mix(in_srgb,var(--color-accent)_6%,transparent)] sm:px-8">
+			<header className="sticky top-0 z-30 flex h-16 flex-none items-center justify-between gap-2 border-b border-divider bg-bg/80 px-4 backdrop-blur-md sm:px-8">
 				<button
 					type="button"
 					onClick={() => router.push(ROUTES.landing)}
 					className="flex flex-none cursor-pointer items-center gap-3"
 				>
-					<span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-accent text-white shadow-[0_0_0_3px_color-mix(in_srgb,var(--color-accent)_20%,transparent)]">
+					<span className="bg-brand-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-elev-cta">
 						<LogoMark />
 					</span>
-					<span className="flex flex-col items-start leading-none">
-						<span className="font-heading text-[17px] font-black leading-none tracking-[-0.02em]">
-							{APP_NAME}
-						</span>
-						<span className="font-heading text-[9px] uppercase leading-none tracking-[0.1em] text-accent">
-							Video chat
-						</span>
+					<span className="font-heading text-xl font-semibold leading-none tracking-[-0.01em]">
+						{APP_NAME}
 					</span>
 				</button>
 
@@ -76,7 +71,7 @@ export function Navbar() {
 							<button
 								type="button"
 								onClick={() => void signOut()}
-								className="hidden flex-none cursor-pointer rounded-[9px] border px-[13px] py-[7px] text-[11px] font-semibold sm:block"
+								className="hidden flex-none cursor-pointer rounded-pill border px-4 py-2 text-xs font-semibold sm:block"
 								style={{
 									borderColor: "oklch(0.65 0.1 25 / 0.3)",
 									background: "oklch(0.65 0.1 25 / 0.06)",

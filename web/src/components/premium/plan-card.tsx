@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
 import { Button } from "@/components/ui/button";
 import type { PremiumPlanId } from "@/types";
 
@@ -24,13 +23,12 @@ export function PlanCard({ plan, onChoose }: PlanCardProps) {
 	return (
 		<div
 			className={cn(
-				"relative flex flex-col gap-3 border p-5",
-				highlighted ? "border-accent-400 bg-accent-100" : "border-divider",
+				"relative flex flex-col gap-3 rounded-2xl border p-5",
+				highlighted ? "border-accent bg-accent-100" : "border-divider bg-surface",
 			)}
 		>
-			<CornerBrackets color={highlighted ? "var(--color-accent)" : "var(--color-divider)"} />
 			{plan.badge && (
-				<span className="absolute -top-2.5 right-3 bg-accent px-2 py-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-on-accent">
+				<span className="bg-brand-gradient absolute -top-2.5 right-4 rounded-pill px-2.5 py-0.5 font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-white">
 					{plan.badge}
 				</span>
 			)}
@@ -44,7 +42,7 @@ export function PlanCard({ plan, onChoose }: PlanCardProps) {
 			<Button
 				variant="primary"
 				block
-				className="justify-center rounded-none"
+				className="justify-center"
 				onClick={() => onChoose(plan)}
 			>
 				Choose
