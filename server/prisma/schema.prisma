@@ -24,6 +24,8 @@ model User {
   friendshipsReceived Friendship[] @relation("Addressee")
   reportsFiled        Report[]     @relation("Reporter")
   reportsReceived     Report[]     @relation("Reported")
+  blocksMade          Block[]      @relation("Blocker")
+  blocksReceived      Block[]      @relation("Blocked")
   payments            Payment[]
 }
 
@@ -61,21 +63,38 @@ enum FriendshipStatus {
 
 model Report {
   id         String       @id @default(cuid())
-  reporterId String
-  reportedId String
+  reporterId String?
+  reportedId String?
+  roomId     String?
   reason     ReportReason
   note       String?
   createdAt  DateTime     @default(now())
 
-  reporter User @relation("Reporter", fields: [reporterId], references: [id])
-  reported User @relation("Reported", fields: [reportedId], references: [id])
+  reporter User? @relation("Reporter", fields: [reporterId], references: [id])
+  reported User? @relation("Reported", fields: [reportedId], references: [id])
+
+  @@index([reportedId])
 }
 
 enum ReportReason {
   SPAM
   INAPPROPRIATE
+  HARASSMENT
   UNDERAGE
   OTHER
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id])
+  blocked User @relation("Blocked", fields: [blockedId], references: [id])
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
 }
 
 model Payment {

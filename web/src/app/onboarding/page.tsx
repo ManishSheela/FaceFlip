@@ -4,13 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Lock, Mars, Shuffle, Venus } from "lucide-react";
-import {
-	GENDER_PREF_OPTIONS,
-	ROUTES,
-	USER_GENDER_OPTIONS,
-	VIDEO_QUALITY_OPTIONS,
-} from "@/constants";
-import type { VideoQuality } from "@/constants";
+import { GENDER_PREF_OPTIONS, ROUTES, USER_GENDER_OPTIONS } from "@/constants";
 import { useSession, useSessionActions } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -31,7 +25,6 @@ export default function OnboardingPage() {
 	const [selectedGender, setSelectedGender] = useState<UserGender | null>(
 		userGender,
 	);
-	const [videoQuality, setVideoQuality] = useState<VideoQuality>("standard");
 
 	const handleContinue = () => {
 		if (!selectedGender) return;
@@ -71,10 +64,11 @@ export default function OnboardingPage() {
 						<div className="mt-2.5 flex items-center justify-between gap-3 rounded-md bg-amber-tint px-3.5 py-3">
 							<p className="m-0 text-xs">Guests always match with everyone.</p>
 							<Button
+								asChild
 								size="sm"
 								className="flex-none border-amber bg-amber text-white hover:opacity-90"
 							>
-								Unlock with Premium
+								<Link href={ROUTES.auth}>Sign in to unlock</Link>
 							</Button>
 						</div>
 					</div>
@@ -101,41 +95,6 @@ export default function OnboardingPage() {
 									<Icon className="h-[13px] w-[13px]" strokeWidth={2.2} />
 									{option.label}
 								</button>
-							);
-						})}
-					</div>
-				</div>
-
-				<div>
-					<div className="mb-2.5 text-[13px] font-bold">Video quality</div>
-					<div className="flex gap-2">
-						{VIDEO_QUALITY_OPTIONS.map((option) => {
-							const active = option.value === videoQuality;
-							const disabled = option.locked && !isAuthenticated;
-							return (
-								<div key={option.value} className="flex-1">
-									<button
-										type="button"
-										disabled={disabled}
-										onClick={() => setVideoQuality(option.value)}
-										className={cn(
-											"relative flex w-full cursor-pointer items-center justify-center rounded-md border px-3.5 py-2.5 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-											active
-												? "border-accent bg-accent-100 text-accent-800"
-												: "border-divider bg-surface text-text",
-										)}
-									>
-										{option.label}
-										{option.locked && (
-											<span className="absolute -right-1.5 -top-2 rounded-md bg-amber px-1.5 py-0.5 text-[9px] font-bold text-white">
-												PRO
-											</span>
-										)}
-									</button>
-									<div className="mt-1 text-center text-[11px] text-muted">
-										{option.sub}
-									</div>
-								</div>
 							);
 						})}
 					</div>

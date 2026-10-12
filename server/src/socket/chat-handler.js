@@ -1,36 +1,22 @@
+import { randomUUID } from "node:crypto";
 import { MAX_CHAT_LENGTH } from "../constants.js";
 
-export function registerChatHandlers(socket, io, roomManager, on) {
+export function registerChatHandlers({ socket, matches, on }) {
+  function sendToPartner(event, payload) {
+    const partner = matches.getPartner(socket.id);
+    if (partner) socket.to(partner.socketId).emit(event, payload);
+  }
+
   on("chat:message", (payload) => {
-    const text = payload?.text;
-    if (typeof text !== "string") return;
+    if (typeof payload?.text !== "string") return;
 
-    const sanitized = text.trim().slice(0, MAX_CHAT_LENGTH);
-    if (!sanitized) return;
+    const text = payload.text.trim().slice(0, MAX_CHAT_LENGTH);
+    if (!text) return;
 
-    const partner = roomManager.getPartner(socket.id);
-    if (!partner) return;
-
-    const message = roomManager.addMessage(socket.id, sanitized);
-    if (!message) return;
-
-    io.to(partner).emit("chat:message", {
-      id: message.id,
-      text: message.text,
-      timestamp: message.timestamp,
-      fromSelf: false,
-    });
-
-    socket.emit("chat:message-ack", {
-      id: message.id,
-      timestamp: message.timestamp,
-    });
+    sendToPartner("chat:message", { id: randomUUID(), text, timestamp: Date.now() });
   });
 
   on("chat:typing", (payload) => {
-    const partner = roomManager.getPartner(socket.id);
-    if (!partner) return;
-
-    io.to(partner).emit("chat:typing", { isTyping: payload?.isTyping === true });
+    sendToPartner("chat:typing", { isTyping: payload?.isTyping === true });
   });
 }

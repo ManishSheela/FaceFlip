@@ -39,7 +39,7 @@ function Auth() {
 				<div className="flex flex-col gap-1.5 border-b border-divider pb-3.5">
 					<h2 className="m-0 mt-1.5">Join the conversation</h2>
 					<p className="text-muted m-0 text-sm">
-						Sign in to unlock match preferences, friends, and chat history.
+						Sign in to save your preferences and unlock gender matching.
 					</p>
 				</div>
 

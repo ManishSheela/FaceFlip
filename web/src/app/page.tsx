@@ -1,7 +1,5 @@
-import { FEATURE_CARDS, LANDING_STATS } from "@/constants";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
+import { FEATURE_CARDS } from "@/constants";
 import { FeatureCard } from "@/components/blueprint/feature-card";
-import { StatItem } from "@/components/blueprint/stat-item";
 import { AnimatedBackground } from "@/components/layout/animated-background";
 import { AgeGate } from "./_components/age-gate";
 
@@ -27,20 +25,6 @@ export default function HomePage() {
 				</p>
 
 				<AgeGate />
-
-				<div className="relative mt-1 flex border border-divider bg-surface">
-					<CornerBrackets />
-					{LANDING_STATS.map((stat, i) => (
-						<div
-							key={stat.label}
-							className={
-								i > 0 ? "border-l border-divider px-5 py-3.5" : "px-5 py-3.5"
-							}
-						>
-							<StatItem value={stat.value} label={stat.label} />
-						</div>
-					))}
-				</div>
 
 				<div className="mt-1.5 grid w-full grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3.5">
 					{FEATURE_CARDS.map((card) => (

@@ -1,21 +1,9 @@
 import { APP_NAME, RAZORPAY_CHECKOUT_SCRIPT_URL } from "@/constants";
-
-export interface RazorpayOrder {
-	orderId: string;
-	amountPaise: number;
-	currency: string;
-	keyId: string;
-}
+import type { PremiumOrder, PremiumPayment } from "@/types";
 
 interface CheckoutDetails {
 	description: string;
 	prefill: { name: string; email: string };
-}
-
-export interface RazorpayPayment {
-	orderId: string;
-	paymentId: string;
-	signature: string;
 }
 
 interface RazorpaySuccessResponse {
@@ -68,9 +56,9 @@ function loadCheckoutScript(): Promise<void> {
 }
 
 export async function openRazorpayCheckout(
-	order: RazorpayOrder,
+	order: PremiumOrder,
 	{ description, prefill }: CheckoutDetails,
-): Promise<RazorpayPayment | null> {
+): Promise<PremiumPayment | null> {
 	await loadCheckoutScript();
 	const Razorpay = window.Razorpay;
 	if (!Razorpay) throw new Error("Razorpay checkout is unavailable.");

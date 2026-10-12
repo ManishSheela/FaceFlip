@@ -3,50 +3,51 @@ import {
   MAX_REPORT_DETAILS_LENGTH,
   REPORT_REASONS,
 } from "../constants.js";
+import { saveBlock, saveReport } from "../moderation-store.js";
 
-export function registerModerationHandlers(context, on) {
-  const { socket, io, roomManager, friendManager } = context;
+function reportReason(value) {
+  return typeof value === "string" && Object.hasOwn(REPORT_REASONS, value)
+    ? REPORT_REASONS[value]
+    : REPORT_REASONS.other;
+}
 
-  on("user:report", (payload) => {
-    const room = roomManager.getRoomByUser(socket.id);
-    if (!room) return;
+export function registerModerationHandlers({ socket, matches, on }) {
+  on("user:report", async (payload) => {
+    const room = matches.getRoom(socket.id);
+    const partner = matches.getPartner(socket.id);
+    if (!room || !partner) return;
 
-    const reason = REPORT_REASONS.includes(payload?.reason)
-      ? payload.reason
-      : "other";
-
-    const report = {
-      reporterUserId: socket.data.userId ?? null,
-      reporterSocketId: socket.id,
-      reportedUserId: roomManager.getPartnerUserId(socket.id),
-      reportedSocketId: roomManager.getPartner(socket.id),
+    await saveReport({
+      reporterId: socket.data.userId,
+      reportedId: partner.userId,
       roomId: room.roomId,
-      reason,
-      details:
+      reason: reportReason(payload?.reason),
+      note:
         typeof payload?.details === "string"
           ? payload.details.slice(0, MAX_REPORT_DETAILS_LENGTH)
           : null,
-      timestamp: Date.now(),
-    };
-
-    console.log("[REPORT]", JSON.stringify(report));
+    });
     socket.emit("user:report-ack", { success: true });
   });
 
   on("user:block-and-skip", async () => {
-    const partner = roomManager.getPartner(socket.id);
-    const partnerUserId = roomManager.getPartnerUserId(socket.id);
+    const partner = matches.getPartner(socket.id);
     if (!partner) return;
 
-    if (socket.data.userId && partnerUserId) {
-      await friendManager.block(socket.data.userId, partnerUserId);
+    const self = socket.data;
+    const other = matches.accountOf(partner.socketId);
+    const bothSignedIn = Boolean(self.userId && partner.userId);
+
+    self.blockedSocketIds.add(partner.socketId);
+    other?.blockedSocketIds.add(socket.id);
+    if (bothSignedIn) {
+      self.blockedUserIds.add(partner.userId);
+      other?.blockedUserIds.add(self.userId);
     }
 
-    roomManager.destroyRoom(socket.id);
-
+    matches.leaveRoom(socket.id, MATCH_END_REASONS.partnerLeft);
     socket.emit("match:ended", { reason: MATCH_END_REASONS.blocked });
-    io.to(partner).emit("match:ended", {
-      reason: MATCH_END_REASONS.partnerLeft,
-    });
+
+    if (bothSignedIn) await saveBlock(self.userId, partner.userId);
   });
 }

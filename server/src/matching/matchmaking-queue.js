@@ -1,56 +1,47 @@
-import { EventEmitter } from "node:events";
+import { ANY_GENDER } from "../constants.js";
 
 function wants(seeker, candidate) {
+  return seeker.preferGender === ANY_GENDER || seeker.preferGender === candidate.gender;
+}
+
+function avoids(seeker, candidate) {
   return (
-    seeker.preferGender === "any" || seeker.preferGender === candidate.gender
+    seeker.lastPartnerSocketId === candidate.socketId ||
+    seeker.blockedSocketIds.has(candidate.socketId) ||
+    (candidate.userId !== null && seeker.blockedUserIds.has(candidate.userId))
   );
 }
 
-export class MatchmakingQueue extends EventEmitter {
+export function isCompatible(a, b) {
+  return (
+    a.socketId !== b.socketId &&
+    wants(a, b) &&
+    wants(b, a) &&
+    !avoids(a, b) &&
+    !avoids(b, a)
+  );
+}
+
+export class MatchmakingQueue {
   constructor() {
-    super();
     this.queue = new Map();
   }
 
   enqueue(entry) {
-    if (!entry?.socketId) return;
-
     this.queue.delete(entry.socketId);
 
-    const match = this.findMatch(entry);
-
-    if (!match) {
-      this.queue.set(entry.socketId, { ...entry, joinedAt: Date.now() });
-      this.emit("queued", {
-        socketId: entry.socketId,
-        position: this.positionOf(entry.socketId),
-      });
-      return;
+    for (const candidate of this.queue.values()) {
+      if (!isCompatible(entry, candidate)) continue;
+      this.queue.delete(candidate.socketId);
+      return candidate;
     }
 
-    this.queue.delete(match.socketId);
-    this.emit("matched", { user1: match, user2: entry });
+    this.queue.set(entry.socketId, entry);
+    return null;
   }
 
   dequeue(socketId) {
     return this.queue.delete(socketId);
-  }
-
-  findMatch(entry) {
-    let best = null;
-
-    for (const [socketId, candidate] of this.queue) {
-      if (socketId === entry.socketId) continue;
-      if (!this.isCompatible(entry, candidate)) continue;
-      if (best && candidate.joinedAt >= best.joinedAt) continue;
-      best = candidate;
-    }
-
-    return best;
-  }
-
-  isCompatible(a, b) {
-    return wants(a, b) && wants(b, a);
   }
 
   isWaiting(socketId) {
@@ -68,13 +59,5 @@ export class MatchmakingQueue extends EventEmitter {
 
   get size() {
     return this.queue.size;
-  }
-
-  getStats() {
-    const byGender = {};
-    for (const entry of this.queue.values()) {
-      byGender[entry.gender] = (byGender[entry.gender] ?? 0) + 1;
-    }
-    return { total: this.queue.size, byGender };
   }
 }

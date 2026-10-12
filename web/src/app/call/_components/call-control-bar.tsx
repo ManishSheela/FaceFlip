@@ -8,11 +8,9 @@ import { Tag } from "@/components/blueprint/tag";
 interface CallControlBarProps {
 	micOn: boolean;
 	camOn: boolean;
-	isVideo: boolean;
-	isFriendCall: boolean;
-	chatOpen?: boolean;
-	unreadCount?: number;
-	onToggleChat?: () => void;
+	chatOpen: boolean;
+	unreadCount: number;
+	onToggleChat: () => void;
 	onToggleMic: () => void;
 	onToggleCam: () => void;
 	onNext: () => void;
@@ -26,14 +24,11 @@ const DOCK_BUTTON =
 const DOCK_LABEL =
 	"font-heading text-[9px] uppercase tracking-[0.04em] text-white/70";
 
-/** The floating call controls anchored over the "your feed" half of the call screen. */
 export function CallControlBar({
 	micOn,
 	camOn,
-	isVideo,
-	isFriendCall,
 	chatOpen,
-	unreadCount = 0,
+	unreadCount,
 	onToggleChat,
 	onToggleMic,
 	onToggleCam,
@@ -59,66 +54,60 @@ export function CallControlBar({
 				<span className={DOCK_LABEL}>{micOn ? "Mic on" : "Muted"}</span>
 			</div>
 
-			{isVideo && (
-				<div className="flex flex-col items-center gap-1.5">
-					<button
-						type="button"
-						onClick={onToggleCam}
-						title={camOn ? "Camera off" : "Camera on"}
-						className={cn(DOCK_BUTTON, camOn ? "bg-call-panel" : "bg-red")}
-					>
-						{camOn ? (
-							<Video {...ICON_PROPS} className={cn(ICON_PROPS.className, "text-white")} />
-						) : (
-							<VideoOff {...ICON_PROPS} className={cn(ICON_PROPS.className, "text-white")} />
-						)}
-					</button>
-					<span className={DOCK_LABEL}>{camOn ? "Cam on" : "Cam off"}</span>
-				</div>
-			)}
+			<div className="flex flex-col items-center gap-1.5">
+				<button
+					type="button"
+					onClick={onToggleCam}
+					title={camOn ? "Camera off" : "Camera on"}
+					className={cn(DOCK_BUTTON, camOn ? "bg-call-panel" : "bg-red")}
+				>
+					{camOn ? (
+						<Video {...ICON_PROPS} className={cn(ICON_PROPS.className, "text-white")} />
+					) : (
+						<VideoOff {...ICON_PROPS} className={cn(ICON_PROPS.className, "text-white")} />
+					)}
+				</button>
+				<span className={DOCK_LABEL}>{camOn ? "Cam on" : "Cam off"}</span>
+			</div>
 
-			{!isFriendCall && (
-				<div className="flex flex-col items-center gap-1.5">
-					<button
-						type="button"
-						onClick={onNext}
-						title="Flip again"
-						className="flex h-[68px] w-[68px] cursor-pointer flex-col items-center justify-center rounded-full border-none bg-accent text-center font-heading text-[11px] font-bold leading-[1.3] text-on-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
-					>
-						<span>Flip</span>
-						<span>again</span>
-					</button>
-					<span className="font-heading text-[9px] uppercase tracking-[0.04em] text-accent">
-						Next
-					</span>
-				</div>
-			)}
+			<div className="flex flex-col items-center gap-1.5">
+				<button
+					type="button"
+					onClick={onNext}
+					title="Flip again"
+					className="flex h-[68px] w-[68px] cursor-pointer flex-col items-center justify-center rounded-full border-none bg-accent text-center font-heading text-[11px] font-bold leading-[1.3] text-on-accent shadow-[0_0_0_4px_color-mix(in_srgb,var(--color-accent)_25%,transparent)]"
+				>
+					<span>Flip</span>
+					<span>again</span>
+				</button>
+				<span className="font-heading text-[9px] uppercase tracking-[0.04em] text-accent">
+					Next
+				</span>
+			</div>
 
-			{onToggleChat && (
-				<div className="flex flex-col items-center gap-1.5">
-					<button
-						type="button"
-						onClick={onToggleChat}
-						title={chatOpen ? "Hide chat" : "Show chat"}
-						className={cn(
-							DOCK_BUTTON,
-							"relative",
-							chatOpen ? "bg-accent-2" : "bg-call-panel",
-						)}
-					>
-						<MessageSquare className="h-4 w-4 text-white" strokeWidth={2} />
-						{unreadCount > 0 && !chatOpen && (
-							<Tag
-								variant="accent"
-								className="absolute -right-1 -top-1 px-1 py-0 text-[10px]"
-							>
-								{unreadCount}
-							</Tag>
-						)}
-					</button>
-					<span className={DOCK_LABEL}>Chat</span>
-				</div>
-			)}
+			<div className="flex flex-col items-center gap-1.5">
+				<button
+					type="button"
+					onClick={onToggleChat}
+					title={chatOpen ? "Hide chat" : "Show chat"}
+					className={cn(
+						DOCK_BUTTON,
+						"relative",
+						chatOpen ? "bg-accent-2" : "bg-call-panel",
+					)}
+				>
+					<MessageSquare className="h-4 w-4 text-white" strokeWidth={2} />
+					{unreadCount > 0 && !chatOpen && (
+						<Tag
+							variant="accent"
+							className="absolute -right-1 -top-1 px-1 py-0 text-[10px]"
+						>
+							{unreadCount}
+						</Tag>
+					)}
+				</button>
+				<span className={DOCK_LABEL}>Chat</span>
+			</div>
 
 			<div className="flex flex-col items-center gap-1.5">
 				<button

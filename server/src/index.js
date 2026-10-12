@@ -3,13 +3,13 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { createServer } from "node:http";
-import { authRouter } from "./auth-service.js";
-import { premiumRouter } from "./premium-service.js";
+import { createAuthRouter } from "./auth-service.js";
+import { createPremiumRouter } from "./premium-service.js";
 import { initSocketServer } from "./socket/index.js";
-import { iceServers } from "./config/ice.js";
 import { CLIENT_ORIGIN, PORT, SERVER_ERROR } from "./constants.js";
 
 const app = express();
+app.disable("x-powered-by");
 app.use(cors({ origin: CLIENT_ORIGIN, credentials: true }));
 app.use(
   express.json({
@@ -21,20 +21,12 @@ app.use(
 app.use(cookieParser());
 
 const httpServer = createServer(app);
-const { matchQueue, roomManager } = initSocketServer(httpServer);
+const { matches, syncAccount } = initSocketServer(httpServer);
 
-app.get("/ice", (_req, res) => res.json({ iceServers: iceServers() }));
+app.get("/health", (_req, res) => res.json({ ok: true, ...matches.stats() }));
 
-app.get("/health", (_req, res) =>
-  res.json({
-    ok: true,
-    waiting: matchQueue.size,
-    activeRooms: roomManager.activeRoomCount,
-  }),
-);
-
-app.use("/auth", authRouter);
-app.use("/premium", premiumRouter);
+app.use("/auth", createAuthRouter({ onUserUpdated: syncAccount }));
+app.use("/premium", createPremiumRouter({ onUserUpdated: syncAccount }));
 
 app.use((err, _req, res, _next) => {
   console.error(err);

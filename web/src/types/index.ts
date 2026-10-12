@@ -4,8 +4,6 @@ export type GenderPref = "male" | "female" | "random";
 
 export type UserGender = "male" | "female" | "random";
 
-export type CallType = "video" | "voice";
-
 export type PremiumPlanId = "week" | "month";
 
 export interface PremiumState {
@@ -14,37 +12,18 @@ export interface PremiumState {
 	expiresAt: string | null;
 }
 
-export type ReportReason = "spam" | "inappropriate" | "underage" | "other";
-
-export interface Friend {
-	id: number;
-	name: string;
-	initials: string;
-	online: boolean;
-}
-
-export interface FriendRequest {
-	id: number;
-	name: string;
-	initials: string;
-}
-
-export interface ChatMessage {
-	id: number;
-	text: string;
-	isMe: boolean;
-}
+export type ReportReason =
+	| "spam"
+	| "inappropriate"
+	| "harassment"
+	| "underage"
+	| "other";
 
 export interface FeatureCard {
 	kicker: string;
 	title: string;
 	body: string;
 	premium?: boolean;
-}
-
-export interface DeviceOption {
-	label: string;
-	value: string;
 }
 
 export interface GoogleProfile {
@@ -54,50 +33,42 @@ export interface GoogleProfile {
 	picture: string | null;
 	gender: UserGender | null;
 	genderPref: GenderPref;
-	friendCount: number;
 	premium: PremiumState;
 }
 
-export interface ServerSession {
-	user: GoogleProfile | null;
-	resolved: boolean;
+export interface PremiumOrder {
+	orderId: string;
+	amountPaise: number;
+	currency: string;
+	keyId: string;
+}
+
+export interface PremiumPayment {
+	orderId: string;
+	paymentId: string;
+	signature: string;
 }
 
 export type SocketGender = "male" | "female" | "other";
 
-export type GenderPreference = "male" | "female" | "any";
-
-export type MatchStatus = "idle" | "searching" | "matched" | "connected";
+export type CallPhase = "idle" | "searching" | "matched" | "connected";
 
 export type MediaState = "idle" | "requesting" | "ready" | "error";
 
-export type MatchSource = "random" | "friend";
-
 export type CallRole = "initiator" | "responder";
 
-export type MatchErrorCode =
-	| "media-denied"
-	| "media-unavailable"
-	| "server-unreachable"
-	| "connection-failed";
+export type MediaErrorCode = "media-denied" | "media-unavailable";
 
-export interface MatchFilters {
-	gender: SocketGender;
-	preferGender: GenderPreference;
-}
-
-export interface PartnerProfile {
-	name: string | null;
-	gender: SocketGender | null;
-	isGuest: boolean;
-}
+export type MatchEndReason =
+	| "partner-left"
+	| "partner-skipped"
+	| "partner-disconnected"
+	| "blocked";
 
 export interface MatchFound {
 	roomId: string;
 	role: CallRole;
-	partnerId: string;
-	partner: PartnerProfile;
-	source: MatchSource;
+	partner: { gender: SocketGender };
 	iceServers: RTCIceServer[];
 }
 
@@ -120,39 +91,3 @@ export interface PartnerMedia {
 }
 
 export type MediaKind = keyof PartnerMedia;
-
-export interface SocketFriend {
-	userId: string;
-	name: string;
-	picture: string | null;
-	online: boolean;
-}
-
-export interface IncomingFriendRequest {
-	id: string;
-	fromUserId: string;
-	name: string | null;
-	picture?: string | null;
-}
-
-export interface IncomingCall {
-	fromUserId: string;
-	name: string | null;
-}
-
-export type OutgoingCallStatus = "calling" | "ringing" | "rejected" | "error";
-
-export interface OutgoingCall {
-	friendUserId: string | null;
-	status: OutgoingCallStatus;
-	reason?: string;
-}
-
-export type FriendRequestState =
-	| "sending"
-	| "sent"
-	| "already-friends"
-	| "already-pending"
-	| "auto-accepted"
-	| "accepted"
-	| "error";

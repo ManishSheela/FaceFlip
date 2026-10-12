@@ -1,4 +1,3 @@
-import { prisma } from "./db.js";
 import {
   AUTH_ERRORS,
   CLIENT_AUTH_CALLBACK_PATH,
@@ -7,8 +6,8 @@ import {
   GENDER_VALUES,
 } from "./constants.js";
 
-export function isPremiumActive(user) {
-  return Boolean(user.premiumExpiresAt && user.premiumExpiresAt > new Date());
+export function isPremiumActive(account) {
+  return Boolean(account.premiumExpiresAt && account.premiumExpiresAt > new Date());
 }
 
 function publicPremium(user) {
@@ -30,16 +29,6 @@ export function toPublicUser(user) {
     genderPref: user.genderPref.toLowerCase(),
     premium: publicPremium(user),
   };
-}
-
-export async function withFriendCount(user) {
-  const friendCount = await prisma.friendship.count({
-    where: {
-      status: "ACCEPTED",
-      OR: [{ requesterId: user.id }, { addresseeId: user.id }],
-    },
-  });
-  return { ...toPublicUser(user), friendCount };
 }
 
 export function asyncRoute(handler) {

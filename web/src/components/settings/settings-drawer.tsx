@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Crown, User, UserCircle, UserPlus, Video } from "lucide-react";
+import { Crown, User, UserCircle, UserPlus } from "lucide-react";
 import {
-	CAMERA_DEVICES,
 	GENDER_PREF_OPTIONS,
-	MICROPHONE_DEVICES,
 	PREMIUM_GATED_GENDER_PREFS,
 	THEME_OPTIONS,
 	USER_GENDER_OPTIONS,
@@ -18,19 +16,11 @@ import { PremiumGateDialog } from "@/components/dialogs/premium-gate-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Avatar } from "@/components/blueprint/avatar";
 import { Tag } from "@/components/blueprint/tag";
 import { SectionCard } from "@/components/blueprint/section-card";
 import { SegmentedControl } from "@/components/blueprint/segmented-control";
-import { ToggleRow } from "@/components/blueprint/toggle-row";
 import { GoogleIcon } from "@/components/icons/google-icon";
 
 const ICON = { className: "h-[13px] w-[13px]", strokeWidth: 1.5 } as const;
@@ -51,12 +41,7 @@ export function SettingsDrawer({ open, onOpenChange }: SettingsDrawerProps) {
 		isPremium,
 		premiumExpiresAt,
 	} = useSession();
-	const { setUserGender, setGenderPref, setProfileName } = useSessionActions();
-
-	const [camDevice, setCamDevice] = useState(CAMERA_DEVICES[0].value);
-	const [micDevice, setMicDevice] = useState(MICROPHONE_DEVICES[0].value);
-	const [notifyMatches, setNotifyMatches] = useState(true);
-	const [notifyUpdates, setNotifyUpdates] = useState(false);
+	const { setUserGender, setGenderPref } = useSessionActions();
 	const [gateOpen, setGateOpen] = useState(false);
 
 	return (
@@ -65,7 +50,7 @@ export function SettingsDrawer({ open, onOpenChange }: SettingsDrawerProps) {
 				<SheetHeader>
 					<SheetTitle>Settings</SheetTitle>
 					<SheetDescription>
-						Manage your account, preferences and devices.
+						Manage your account and preferences.
 					</SheetDescription>
 				</SheetHeader>
 
@@ -85,11 +70,12 @@ export function SettingsDrawer({ open, onOpenChange }: SettingsDrawerProps) {
 								</div>
 								<div className="flex min-w-[180px] flex-1 flex-col gap-2.5">
 									<div className="flex flex-col gap-1">
-										<Label htmlFor="drawer-displayName">Display name</Label>
+										<Label htmlFor="drawer-displayName">Name</Label>
 										<Input
 											id="drawer-displayName"
 											value={profileName}
-											onChange={(e) => setProfileName(e.target.value)}
+											readOnly
+											className="opacity-60"
 										/>
 									</div>
 									<div className="flex flex-col gap-1">
@@ -112,8 +98,8 @@ export function SettingsDrawer({ open, onOpenChange }: SettingsDrawerProps) {
 						>
 							<div className="flex flex-col items-start gap-3.5 p-4">
 								<p className="text-muted m-0 text-sm">
-									Sign in to save preferences, access friends and keep chat
-									history.
+									Sign in to save your preferences and unlock gender
+									matching with Premium.
 								</p>
 								<Button
 									variant="primary"
@@ -131,7 +117,7 @@ export function SettingsDrawer({ open, onOpenChange }: SettingsDrawerProps) {
 						<SectionCard kicker="Your gender" icon={<User {...ICON} />}>
 							<div className="flex flex-col gap-2.5">
 								<p className="text-muted m-0 text-[13px]">
-									Shown on your profile. Set during sign-in.
+									Shown to the people you match with.
 								</p>
 								<SegmentedControl
 									aria-label="Your gender"
@@ -178,59 +164,6 @@ export function SettingsDrawer({ open, onOpenChange }: SettingsDrawerProps) {
 								value={theme}
 								onValueChange={setTheme}
 								className="w-fit"
-							/>
-						</div>
-					</SectionCard>
-
-					<SectionCard kicker="Camera & microphone" icon={<Video {...ICON} />}>
-						<div className="flex flex-col gap-3.5">
-							<div className="flex flex-col gap-1">
-								<Label>Camera device</Label>
-								<Select value={camDevice} onValueChange={setCamDevice}>
-									<SelectTrigger>
-										<SelectValue />
-									</SelectTrigger>
-									<SelectContent>
-										{CAMERA_DEVICES.map((device) => (
-											<SelectItem key={device.value} value={device.value}>
-												{device.label}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-							<div className="flex flex-col gap-1">
-								<Label>Microphone device</Label>
-								<Select value={micDevice} onValueChange={setMicDevice}>
-									<SelectTrigger>
-										<SelectValue />
-									</SelectTrigger>
-									<SelectContent>
-										{MICROPHONE_DEVICES.map((device) => (
-											<SelectItem key={device.value} value={device.value}>
-												{device.label}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
-						</div>
-					</SectionCard>
-
-					<SectionCard kicker="Notifications" icon={<Bell {...ICON} />}>
-						<div className="flex flex-col gap-3.5">
-							<ToggleRow
-								title="New match found"
-								description="Alert when someone is ready to connect"
-								checked={notifyMatches}
-								onCheckedChange={setNotifyMatches}
-							/>
-							<div className="h-px bg-divider" />
-							<ToggleRow
-								title="Product updates"
-								description="News about features and improvements"
-								checked={notifyUpdates}
-								onCheckedChange={setNotifyUpdates}
 							/>
 						</div>
 					</SectionCard>

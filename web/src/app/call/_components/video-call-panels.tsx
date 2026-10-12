@@ -1,21 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { MicOff, Sun, VideoOff } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { MicOff, VideoOff } from "lucide-react";
 import type { PartnerMedia, SocketGender } from "@/types";
-import { CornerBrackets } from "@/components/blueprint/corner-brackets";
 import { GenderBadge } from "./gender-badge";
 
 interface VideoCallPanelsProps {
-	targetGender: SocketGender | null;
+	partnerGender: SocketGender | null;
 	camOn: boolean;
 	localStream: MediaStream | null;
 	remoteStream: MediaStream | null;
-	partnerMedia?: PartnerMedia;
-	searching: boolean;
+	partnerMedia: PartnerMedia;
+	statusText: string;
 }
-
-const MAX_BLUR_PX = 15;
 
 function useStreamRef(stream: MediaStream | null) {
 	const ref = useRef<HTMLVideoElement>(null);
@@ -34,28 +31,20 @@ function useStreamRef(stream: MediaStream | null) {
 }
 
 export function VideoCallPanels({
-	targetGender,
+	partnerGender,
 	camOn,
 	localStream,
 	remoteStream,
 	partnerMedia,
-	searching,
+	statusText,
 }: VideoCallPanelsProps) {
 	const localRef = useStreamRef(localStream);
 	const remoteRef = useStreamRef(remoteStream);
-	const partnerCamOff = partnerMedia?.video === false;
-	const partnerMuted = partnerMedia?.audio === false;
-	const [blurLevel, setBlurLevel] = useState(0);
 
 	return (
 		<>
 			<div className="relative flex-1 overflow-hidden border-call-divider sm:border-r">
-				<div
-					className="video-stripe-you absolute inset-0 flex items-center justify-center"
-					style={{
-						filter: blurLevel > 0 ? `blur(${blurLevel * MAX_BLUR_PX}px)` : "none",
-					}}
-				>
+				<div className="video-stripe-you absolute inset-0 flex items-center justify-center">
 					<span className="font-heading text-[11px] uppercase tracking-[0.06em] text-white/30">
 						Your video feed
 					</span>
@@ -74,28 +63,6 @@ export function VideoCallPanels({
 						</div>
 					)}
 				</div>
-
-				<div className="absolute right-3.5 top-3.5 z-[5] flex h-8 items-center gap-2 whitespace-nowrap border border-white/10 bg-black/50 px-3 backdrop-blur-md">
-					<CornerBrackets size={6} color="var(--color-accent-400)" />
-					<Sun className="h-[13px] w-[13px] text-call-muted" strokeWidth={2} />
-					<span className="font-heading text-[9px] uppercase tracking-[0.06em] text-call-muted">
-						Blur
-					</span>
-					<input
-						type="range"
-						min={0}
-						max={1}
-						step={0.1}
-						value={blurLevel}
-						onChange={(e) => setBlurLevel(Number(e.target.value))}
-						aria-label="Blur your video"
-						className="w-20 cursor-pointer"
-						style={{ accentColor: "var(--color-accent)" }}
-					/>
-					<span className="min-w-[14px] font-heading text-[10px] font-semibold text-accent-400">
-						{blurLevel}
-					</span>
-				</div>
 			</div>
 
 			<div className="relative flex-1 overflow-hidden">
@@ -109,7 +76,7 @@ export function VideoCallPanels({
 						playsInline
 						className="absolute inset-0 h-full w-full object-cover"
 					/>
-					{remoteStream && partnerCamOff && (
+					{remoteStream && !partnerMedia.video && (
 						<div className="absolute flex flex-col items-center gap-1.5">
 							<VideoOff className="h-7 w-7 text-white/60" strokeWidth={1.5} />
 							<span className="text-xs text-white/75">Camera off</span>
@@ -121,14 +88,14 @@ export function VideoCallPanels({
 					<div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3.5 bg-call-bg/90 backdrop-blur-[4px]">
 						<span className="h-10 w-10 animate-spin rounded-full border-[3px] border-call-panel border-t-accent" />
 						<span className="font-heading text-xs uppercase tracking-[0.04em] text-call-muted">
-							{searching ? "Looking for your next flip…" : "Connecting…"}
+							{statusText}
 						</span>
 					</div>
 				)}
 
 				<div className="absolute left-3.5 top-3.5 z-[2] flex flex-wrap items-center gap-1.5">
-					{targetGender && <GenderBadge gender={targetGender} />}
-					{partnerMuted && (
+					{partnerGender && <GenderBadge gender={partnerGender} />}
+					{!partnerMedia.audio && (
 						<span
 							className="flex h-8 items-center gap-1.5 rounded-3xl border border-white/10 bg-black/50 px-3 backdrop-blur-md"
 							title="Stranger is muted"

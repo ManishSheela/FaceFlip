@@ -1,83 +1,82 @@
 import { Router } from "express";
 import { prisma } from "./db.js";
-import { AUTH_ERRORS } from "./constants.js";
+import { ACCOUNT_RATE_LIMIT, AUTH_ERRORS } from "./constants.js";
 import {
   clearSessionCookie,
+  consumeOAuthState,
   exchangeCodeForProfile,
-  getSessionUserId,
-  googleAuthUrl,
+  requireSession,
   setSessionCookie,
+  startGoogleSignIn,
 } from "./auth.js";
-import {
-  asyncRoute,
-  buildProfileUpdate,
-  clientAuthUrl,
-  withFriendCount,
-} from "./helper.js";
+import { asyncRoute, buildProfileUpdate, clientAuthUrl, toPublicUser } from "./helper.js";
+import { rateLimitByUser } from "./rate-limit.js";
 
-export const authRouter = Router();
+export function createAuthRouter({ onUserUpdated }) {
+  const router = Router();
 
-authRouter.get("/google", (_req, res) => res.redirect(googleAuthUrl()));
+  router.get("/google", (_req, res) => res.redirect(startGoogleSignIn(res)));
 
-authRouter.get(
-  "/google/callback",
-  asyncRoute(async (req, res) => {
-    const { code } = req.query;
-    if (!code) return res.redirect(clientAuthUrl("cancelled"));
+  router.get(
+    "/google/callback",
+    asyncRoute(async (req, res) => {
+      const stateIsValid = consumeOAuthState(req, res);
+      const { code } = req.query;
 
-    try {
-      const profile = await exchangeCodeForProfile(code);
+      if (typeof code !== "string") return res.redirect(clientAuthUrl("cancelled"));
+      if (!stateIsValid) {
+        console.error("Google sign-in rejected: OAuth state mismatch.");
+        return res.redirect(clientAuthUrl("failed"));
+      }
 
-      const user = await prisma.user.upsert({
-        where: { googleId: profile.googleId },
-        update: {
-          name: profile.name,
-          email: profile.email,
-          picture: profile.picture,
-        },
-        create: profile,
-      });
+      try {
+        const profile = await exchangeCodeForProfile(code);
+        const user = await prisma.user.upsert({
+          where: { googleId: profile.googleId },
+          update: { name: profile.name, email: profile.email, picture: profile.picture },
+          create: profile,
+        });
 
-      setSessionCookie(res, user.id);
-      res.redirect(clientAuthUrl());
-    } catch (err) {
-      console.error("Google sign-in callback failed:", err);
-      res.redirect(clientAuthUrl("failed"));
-    }
-  }),
-);
+        setSessionCookie(res, user.id);
+        res.redirect(clientAuthUrl());
+      } catch (err) {
+        console.error("Google sign-in callback failed:", err);
+        res.redirect(clientAuthUrl("failed"));
+      }
+    }),
+  );
 
-authRouter.get(
-  "/me",
-  asyncRoute(async (req, res) => {
-    const userId = getSessionUserId(req);
-    if (!userId) return res.status(401).json({ error: AUTH_ERRORS.notSignedIn });
+  router.get(
+    "/me",
+    requireSession,
+    asyncRoute(async (req, res) => {
+      const user = await prisma.user.findUnique({ where: { id: req.userId } });
+      if (!user) return res.status(401).json({ error: AUTH_ERRORS.notSignedIn });
+      res.json({ user: toPublicUser(user) });
+    }),
+  );
 
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return res.status(401).json({ error: AUTH_ERRORS.notSignedIn });
+  router.patch(
+    "/me",
+    requireSession,
+    rateLimitByUser(ACCOUNT_RATE_LIMIT),
+    asyncRoute(async (req, res) => {
+      const user = await prisma.user.findUnique({ where: { id: req.userId } });
+      if (!user) return res.status(401).json({ error: AUTH_ERRORS.notSignedIn });
 
-    res.json({ user: await withFriendCount(user) });
-  }),
-);
+      const { data, error } = buildProfileUpdate(user, req.body ?? {});
+      if (error) return res.status(400).json({ error });
 
-authRouter.patch(
-  "/me",
-  asyncRoute(async (req, res) => {
-    const userId = getSessionUserId(req);
-    if (!userId) return res.status(401).json({ error: AUTH_ERRORS.notSignedIn });
+      const updated = await prisma.user.update({ where: { id: user.id }, data });
+      onUserUpdated(updated);
+      res.json({ user: toPublicUser(updated) });
+    }),
+  );
 
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) return res.status(401).json({ error: AUTH_ERRORS.notSignedIn });
+  router.post("/logout", (_req, res) => {
+    clearSessionCookie(res);
+    res.json({ ok: true });
+  });
 
-    const { data, error } = buildProfileUpdate(user, req.body ?? {});
-    if (error) return res.status(400).json({ error });
-
-    const updated = await prisma.user.update({ where: { id: userId }, data });
-    res.json({ user: await withFriendCount(updated) });
-  }),
-);
-
-authRouter.post("/logout", (_req, res) => {
-  clearSessionCookie(res);
-  res.json({ ok: true });
-});
+  return router;
+}

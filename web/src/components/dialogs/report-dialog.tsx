@@ -65,7 +65,7 @@ export function ReportDialog({ open, onOpenChange, onSubmit, onBlock }: ReportDi
                   Report this user
                 </div>
                 <p className="m-0 mt-0.5 text-xs text-muted">
-                  Your report is anonymous. We review every one.
+                  Your report is anonymous.
                 </p>
               </div>
             </div>
@@ -93,7 +93,7 @@ export function ReportDialog({ open, onOpenChange, onSubmit, onBlock }: ReportDi
               <div className="flex flex-col gap-1 rounded-md bg-neutral-100 p-3">
                 <ToggleRow
                   title="Also block this user"
-                  description="They won't be able to match with you again."
+                  description="You won't be matched with them again."
                   checked={blockUser}
                   onCheckedChange={setBlockUser}
                 />
@@ -124,7 +124,7 @@ export function ReportDialog({ open, onOpenChange, onSubmit, onBlock }: ReportDi
               </DialogFooter>
 
               <p className="m-0 text-center text-[11px] text-muted">
-                Reviewed within 24 hours · Never shared with the reported user
+                Never shared with the reported user
               </p>
             </div>
           </>
