@@ -1,0 +1,24 @@
+<!-- @dsCard group="Brand" viewport="700x140" subtitle="Radar pulse · spinner · duration tokens" name="Motion Tokens" -->
+<link rel="stylesheet" href="../styles.css">
+<style>
+body{margin:0;padding:24px;background:var(--color-navy-deep);font-family:var(--font-body);display:flex;gap:40px;align-items:center}
+.radar{position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--color-blue);animation:var(--anim-pulse)}
+.ring2{animation:var(--anim-pulse);animation-delay:0.75s}
+.dot{width:44px;height:44px;border-radius:50%;background:var(--color-navy-surface)}
+.spin{width:40px;height:40px;border-radius:50%;border:3px solid var(--color-navy-border);border-top-color:var(--color-blue);animation:var(--anim-spin)}
+.tokens{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:10px;align-items:baseline}
+.tk{font:var(--weight-semi) var(--text-mono-xs) var(--font-mono);color:var(--color-blue);min-width:160px}
+.vl{font:var(--weight-normal) var(--text-mono-xs) var(--font-mono);color:var(--color-navy-text-sub)}
+</style>
+<div class="radar"><div class="ring"></div><div class="ring ring2"></div><div class="dot"></div></div>
+<div class="spin"></div>
+<div class="tokens">
+  <div class="row"><span class="tk">--duration-fast</span><span class="vl">150ms</span></div>
+  <div class="row"><span class="tk">--duration-normal</span><span class="vl">250ms</span></div>
+  <div class="row"><span class="tk">--duration-slow</span><span class="vl">400ms</span></div>
+  <div class="row"><span class="tk">--ease-out</span><span class="vl">cubic-bezier(0.16,1,0.3,1)</span></div>
+  <div class="row"><span class="tk">--anim-pulse</span><span class="vl">ff-pulse 2s ease-out infinite</span></div>
+  <div class="row"><span class="tk">--anim-spin</span><span class="vl">ff-spin 0.85s linear infinite</span></div>
+</div>

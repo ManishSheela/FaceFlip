@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#E7E2D9}a{color:#17150F}a:hover{color:#C4553A}@keyframes nfpulse{0%,100%{opacity:.35}50%{opacity:1}}input{font-family:inherit}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;box-sizing:border-box;font-family:'Hanken Grotesk',sans-serif;color:#17150F">
+<div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+<div style="display:flex;gap:4px;padding:4px;border-radius:20px;background:#D9D2C5"><sc-for list="{{ devs }}" as="d" hint-placeholder-count="3"><div onClick="{{ d.pick }}" style="padding:8px 16px;border-radius:16px;font-size:13px;font-weight:500;cursor:pointer;background:{{ d.bg }};color:{{ d.fg }}">{{ d.name }}</div></sc-for><div onClick="{{ restart }}" style="padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;color:#6B665C">Restart</div></div>
+<div style="display:flex;gap:4px;padding:4px;border-radius:20px;background:#D9D2C5;align-items:center"><span style="padding:0 10px;font-size:12px;color:#6B665C">Simulate</span><div onClick="{{ simLeft }}" style="padding:8px 16px;border-radius:16px;font-size:13px;font-weight:500;cursor:pointer;background:#F6F3EE">Partner leaves</div><div onClick="{{ simNet }}" style="padding:8px 16px;border-radius:16px;font-size:13px;font-weight:500;cursor:pointer;background:#F6F3EE">Network drop</div></div></div>
+
+<div style="position:relative;width:{{ stageW }};max-width:100%;height:{{ stageH }};border-radius:{{ stageR }};overflow:hidden;background:#F6F3EE">
+
+<sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:28px {{ padX }};box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font-family:'Instrument Serif',serif;font-size:28px;font-style:italic">newfaces</div>
+<div style="display:flex;align-items:center;gap:12px;position:relative">
+<div onClick="{{ toggleLang }}" style="font-size:14px;color:#6B665C;cursor:pointer;padding:8px 10px" style-hover="color:#17150F">{{ lang }} ▾</div>
+<sc-if value="{{ langOpen }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;top:44px;left:0;background:#fff;border:1px solid #D9D2C5;border-radius:14px;padding:6px;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.12)"><sc-for list="{{ langs }}" as="l" hint-placeholder-count="3"><div onClick="{{ l.pick }}" style="padding:10px 18px;font-size:14px;cursor:pointer;border-radius:10px;background:{{ l.bg }}" style-hover="background:#ECE7DD">{{ l.name }}</div></sc-for></div></sc-if>
+<sc-if value="{{ loggedOut }}" hint-placeholder-val="{{ true }}"><div onClick="{{ toAuth }}" style="font-size:14px;font-weight:500;cursor:pointer;padding:10px 18px;border-radius:20px;border:1px solid #D9D2C5" style-hover="background:#ECE7DD">{{ t.login }}</div></sc-if>
+<sc-if value="{{ loggedIn }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:12px;font-size:14px"><div style="width:34px;height:34px;border-radius:17px;background:#17150F;color:#F6F3EE;display:flex;align-items:center;justify-content:center;font-weight:600">A</div><div onClick="{{ logout }}" style="font-weight:500;cursor:pointer;color:#6B665C" style-hover="color:#C4553A">Log out</div></div></sc-if></div></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px">
+<div style="font-family:'Instrument Serif',serif;font-size:{{ h1 }};line-height:1;max-width:760px">{{ t.h }}</div>
+<div style="font-size:18px;color:#6B665C">{{ t.sub }}</div>
+<div style="display:flex;flex-direction:column;gap:12px;width:320px;max-width:100%;margin-top:24px">
+<sc-if value="{{ loggedOut }}" hint-placeholder-val="{{ true }}"><div onClick="{{ guestIn }}" style="height:56px;border-radius:28px;background:#C4553A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer" style-hover="background:#AD4730">{{ t.guest }}</div>
+<div onClick="{{ toAuth }}" style="height:56px;border-radius:28px;border:1px solid #17150F;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer" style-hover="background:#ECE7DD">{{ t.signup }}</div></sc-if>
+<sc-if value="{{ loggedIn }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toStart }}" style="height:56px;border-radius:28px;background:#C4553A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer" style-hover="background:#AD4730">{{ t.start }}</div></sc-if></div>
+<div style="font-size:13px;color:#6B665C">18+ · Anonymous · No profile needed</div></div></div></sc-if>
+
+<sc-if value="{{ isAuth }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:28px {{ padX }};box-sizing:border-box">
+<div onClick="{{ toLanding }}" style="font-size:14px;color:#6B665C;cursor:pointer">← Back</div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center"><div style="width:380px;max-width:100%;display:flex;flex-direction:column;gap:14px">
+<div style="font-family:'Instrument Serif',serif;font-size:44px;line-height:1.05">Welcome to newfaces</div>
+<div onClick="{{ login }}" style="height:54px;border-radius:27px;border:1px solid #D9D2C5;display:flex;align-items:center;justify-content:center;font-weight:500;cursor:pointer;margin-top:12px" style-hover="background:#ECE7DD">Continue with Google</div>
+<div style="text-align:center;font-size:13px;color:#6B665C">or</div>
+<div style="height:54px;border-radius:14px;border:1px solid #D9D2C5;display:flex;align-items:center;padding:0 18px;color:#8A8578;background:#fff">Email address</div>
+<div onClick="{{ login }}" style="height:54px;border-radius:27px;background:#17150F;color:#F6F3EE;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer" style-hover="background:#2E2A22">Continue</div>
+<div onClick="{{ guestIn }}" style="text-align:center;font-size:14px;color:#6B665C;cursor:pointer;margin-top:6px" style-hover="color:#C4553A">Continue as guest instead</div></div></div></div></sc-if>
+
+<sc-if value="{{ isStart }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;padding:28px {{ padX }};box-sizing:border-box;overflow:auto">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-family:'Instrument Serif',serif;font-size:28px;font-style:italic">newfaces</div><div style="font-size:13px;padding:7px 14px;border-radius:16px;background:#ECE7DD">{{ modeLabel }}</div></div>
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px 0">
+<div style="width:420px;max-width:100%;display:flex;flex-direction:column;gap:12px">
+<div style="font-family:'Instrument Serif',serif;font-size:44px;line-height:1.05">Ready when you are.</div>
+<div style="font-size:14px;color:#6B665C;margin-top:8px">I am</div>
+<div style="display:flex;gap:8px"><sc-for list="{{ genders }}" as="g" hint-placeholder-count="3"><div onClick="{{ g.pick }}" style="flex:1;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;background:{{ g.bg }};color:{{ g.fg }};border:1px solid {{ g.bd }}">{{ g.name }}</div></sc-for></div>
+<div onClick="{{ openFilters }}" style="display:flex;justify-content:space-between;align-items:center;padding:4px 2px;font-size:14px;color:#6B665C;cursor:pointer;margin-top:2px" style-hover="color:#17150F"><span>Filters</span><span>{{ filterSummary }} ›</span></div>
+<div onClick="{{ toggleAge }}" style="display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.5;color:#6B665C;cursor:pointer;margin-top:4px"><span style="flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #17150F;background:{{ ageBg }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px">{{ ageMark }}</span><span>I'm 18 or older and agree to the <span onClick="{{ openGuide }}" style="color:#17150F;text-decoration:underline">community guidelines</span>.</span></div>
+<div onClick="{{ startFlow }}" style="height:56px;border-radius:28px;background:{{ startBg }};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;margin-top:6px">{{ t.start }}</div>
+<div style="font-size:12px;color:#6B665C;text-align:center">Anonymous. Strangers never see your profile.</div></div></div></div></sc-if>
+
+<sc-if value="{{ isPerm }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;box-sizing:border-box;text-align:center">
+<div style="width:300px;max-width:80%;height:190px;border-radius:24px;background:linear-gradient(160deg,#3A352C,#1F1C16);display:flex;align-items:center;justify-content:center;color:#F6F3EE;font-size:14px;opacity:.95">Camera preview</div>
+<div style="font-family:'Instrument Serif',serif;font-size:40px;line-height:1.05;margin-top:14px">Allow camera and microphone</div>
+<div style="font-size:15px;color:#6B665C;max-width:360px;line-height:1.5">Your browser will ask for permission. Nothing is recorded.</div>
+<div style="display:flex;gap:10px;margin-top:12px"><div onClick="{{ denyPerm }}" style="width:130px;height:54px;border-radius:27px;border:1px solid #D9D2C5;display:flex;align-items:center;justify-content:center;font-weight:500;cursor:pointer">Not now</div><div onClick="{{ allowPerm }}" style="width:200px;height:54px;border-radius:27px;background:#17150F;color:#F6F3EE;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">Allow</div></div></div></sc-if>
+
+<sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#F6F3EE;color:#17150F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;box-sizing:border-box;text-align:center">
+<div style="width:48px;height:48px;border-radius:24px;background:#ECE7DD;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">!</div>
+<div style="font-family:'Instrument Serif',serif;font-size:38px">{{ errTitle }}</div>
+<div style="font-size:15px;opacity:.75;max-width:340px;line-height:1.5">{{ errBody }}</div>
+<div style="display:flex;gap:10px;margin-top:14px"><div onClick="{{ stop }}" style="width:120px;height:54px;border-radius:27px;background:rgba(23,21,15,.06);display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">Back</div><div onClick="{{ retry }}" style="width:200px;height:54px;border-radius:27px;background:#C4553A;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">{{ errBtn }}</div></div></div></sc-if>
+
+<sc-if value="{{ isSearching }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#F6F3EE;color:#17150F">
+<div style="position:absolute;left:12px;right:12px;top:12px;bottom:12px;border-radius:26px;color:#F6F3EE;background:linear-gradient(160deg,#2E2A22,#1F1C16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<div style="font-family:'Instrument Serif',serif;font-size:{{ h2 }};font-style:italic;animation:nfpulse 1.6s ease-in-out infinite">{{ phaseTitle }}</div>
+<div style="font-size:14px;opacity:.7">{{ phaseSub }}</div></div>
+<div style="position:absolute;left:32px;top:32px;font-size:13px;color:#F6F3EE">{{ phaseChip }}</div>
+<div style="position:absolute;{{ selfPos }};border-radius:16px;background:#5A5346;color:#F6F3EE;border:2px solid #F6F3EE;display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-size:12px">You</div>
+<div onClick="{{ stop }}" style="position:absolute;left:50%;bottom:32px;transform:translateX(-50%);height:52px;padding:0 32px;border-radius:26px;background:rgba(23,21,15,.06);display:flex;align-items:center;font-weight:600;cursor:pointer" style-hover="background:rgba(23,21,15,.12)">Cancel</div></div></sc-if>
+
+<sc-if value="{{ isChat }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#F6F3EE;color:#17150F">
+<div style="position:absolute;left:12px;right:{{ partnerRight }};top:12px;bottom:{{ dockSpace }};border-radius:26px;background:{{ partnerBg }};color:#F6F3EE;display:flex;align-items:center;justify-content:center"><sc-if value="{{ left }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(23,21,15,.7);padding:14px 24px;border-radius:20px;font-size:16px">Your partner left. Press Next.</div></sc-if></div>
+<div style="position:absolute;left:28px;top:28px;display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap;max-width:60%;color:#F6F3EE"><span style="padding:7px 14px;border-radius:16px;background:rgba(23,21,15,.6);display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:4px;background:{{ dot }}"></span>{{ connLabel }}</span><span style="padding:7px 14px;border-radius:16px;background:rgba(23,21,15,.6)">{{ partnerLabel }}</span><sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}"><span style="padding:7px 14px;border-radius:16px;background:rgba(246,243,238,.2)">Guest</span></sc-if></div>
+<div onClick="{{ openReport }}" style="position:absolute;right:{{ reportRight }};top:28px;font-size:13px;padding:7px 14px;border-radius:16px;background:rgba(23,21,15,.6);color:#F6F3EE;cursor:pointer" style-hover="background:#C4553A">Report</div>
+<div style="position:absolute;{{ selfPos }};right:{{ selfRight }};border-radius:16px;background:{{ selfBg }};color:#F6F3EE;border:2px solid #F6F3EE;display:flex;align-items:flex-end;padding:10px;box-sizing:border-box;font-size:12px">{{ selfLabel }}</div>
+<sc-if value="{{ maskOpen }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:12px;right:{{ partnerRight }};bottom:{{ trayBottom }};display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><sc-for list="{{ masks }}" as="k" hint-placeholder-count="4"><div onClick="{{ k.pick }}" style="padding:9px 16px;border-radius:18px;font-size:13px;cursor:pointer;background:{{ k.bg }};color:{{ k.fg }}">{{ k.name }}</div></sc-for></div></sc-if>
+<div style="position:absolute;left:12px;right:{{ partnerRight }};bottom:84px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><sc-for list="{{ tools }}" as="o" hint-placeholder-count="5"><div onClick="{{ o.pick }}" style="height:40px;padding:0 16px;border-radius:20px;font-size:13px;font-weight:500;display:flex;align-items:center;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }}">{{ o.name }}</div></sc-for></div>
+<div style="position:absolute;left:12px;right:{{ partnerRight }};bottom:20px;display:flex;gap:12px;justify-content:center">
+<div onClick="{{ stop }}" style="width:100px;height:54px;border-radius:27px;background:rgba(23,21,15,.06);display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer" style-hover="background:rgba(23,21,15,.12)">Stop</div>
+<div onClick="{{ next }}" style="flex:1;max-width:240px;height:54px;border-radius:27px;background:#C4553A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer" style-hover="background:#E0654A">Next →</div></div>
+<sc-if value="{{ chatOpen }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;{{ panelPos }};background:#F6F3EE;color:#17150F;display:flex;flex-direction:column;padding:16px;box-sizing:border-box;gap:10px">
+<div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>Text chat</span><span onClick="{{ toggleChat }}" style="color:#6B665C;cursor:pointer;font-weight:400">Close</span></div>
+<div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;font-size:14px"><div style="text-align:center;font-size:12px;color:#6B665C">You're connected. Say hi.</div><sc-for list="{{ msgs }}" as="m" hint-placeholder-count="2"><div style="align-self:{{ m.align }};max-width:80%;padding:10px 14px;border-radius:16px;background:{{ m.bg }};color:{{ m.fg }}">{{ m.t }}</div></sc-for></div>
+<div style="display:flex;gap:8px"><input value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" placeholder="Type a message" style="flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid #D9D2C5;padding:0 16px;font-size:14px;outline:none;background:#fff"><div onClick="{{ send }}" style="height:44px;padding:0 18px;border-radius:22px;background:#17150F;color:#F6F3EE;display:flex;align-items:center;font-size:14px;font-weight:600;cursor:pointer">Send</div></div></div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ filterOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(23,21,15,.6);display:flex;align-items:{{ sheetAlign }};justify-content:center">
+<div style="width:{{ sheetW }};max-width:100%;max-height:100%;overflow:auto;background:#F6F3EE;border-radius:{{ sheetR }};padding:28px;box-sizing:border-box;color:#17150F">
+<div style="font-family:'Instrument Serif',serif;font-size:32px">Filters</div>
+<div style="font-size:14px;color:#6B665C;margin:14px 0 8px">Show me</div>
+<div style="display:flex;gap:8px"><sc-for list="{{ showMe }}" as="w" hint-placeholder-count="3"><div onClick="{{ w.pick }}" style="flex:1;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;cursor:pointer;background:{{ w.bg }};color:{{ w.fg }};border:1px solid {{ w.bd }}">{{ w.name }}<span style="font-size:11px;color:#C4553A">{{ w.lock }}</span></div></sc-for></div>
+<sc-if value="{{ isGuest }}" hint-placeholder-val="{{ false }}"><div onClick="{{ toAuth }}" style="font-size:13px;color:#6B665C;margin-top:8px;cursor:pointer">Gender filter needs an account. <span style="color:#C4553A;font-weight:500">Sign up</span></div></sc-if>
+<div style="font-size:14px;color:#6B665C;margin:18px 0 8px">Country</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{ countries }}" as="c" hint-placeholder-count="6"><div onClick="{{ c.pick }}" style="padding:10px 16px;border-radius:20px;font-size:14px;cursor:pointer;background:{{ c.bg }};color:{{ c.fg }};border:1px solid {{ c.bd }}">{{ c.name }}</div></sc-for></div>
+<div style="font-size:14px;color:#6B665C;margin:18px 0 8px">Video quality</div><div style="display:flex;gap:8px"><sc-for list="{{ quals }}" as="q" hint-placeholder-count="2"><div onClick="{{ q.pick }}" style="flex:1;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;background:{{ q.bg }};color:{{ q.fg }};border:1px solid #D9D2C5">{{ q.name }}</div></sc-for></div><div onClick="{{ applyFilters }}" style="margin-top:24px;height:54px;border-radius:27px;background:#17150F;color:#F6F3EE;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">{{ applyLabel }}</div></div></div></sc-if>
+
+<sc-if value="{{ guide }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(23,21,15,.6);display:flex;align-items:{{ sheetAlign }};justify-content:center">
+<div style="width:{{ sheetW }};max-width:100%;background:#F6F3EE;border-radius:{{ sheetR }};padding:28px;box-sizing:border-box">
+<div style="font-family:'Instrument Serif',serif;font-size:32px">Community guidelines</div>
+<div style="font-size:15px;line-height:1.7;margin-top:12px;color:#17150F">18+ only. No nudity or sexual content. No harassment or hate. Don't share personal details. Report anyone who breaks these rules.</div>
+<div onClick="{{ closeGuide }}" style="margin-top:20px;height:52px;border-radius:26px;background:#17150F;color:#F6F3EE;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">Got it</div></div></div></sc-if>
+
+<sc-if value="{{ nudge }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(23,21,15,.6);display:flex;align-items:center;justify-content:center;padding:20px">
+<div style="width:380px;max-width:100%;background:#F6F3EE;border-radius:28px;padding:30px;box-sizing:border-box">
+<div style="font-family:'Instrument Serif',serif;font-size:36px;line-height:1.05">Enjoying newfaces?</div>
+<div style="font-size:15px;color:#6B665C;margin-top:10px;line-height:1.5">Create a free account to use gender filters and save your settings.</div>
+<div onClick="{{ toAuth }}" style="margin-top:22px;height:54px;border-radius:27px;background:#C4553A;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">Create account</div>
+<div onClick="{{ dismissNudge }}" style="margin-top:8px;height:48px;display:flex;align-items:center;justify-content:center;color:#6B665C;cursor:pointer">Keep chatting as guest</div></div></div></sc-if>
+
+<sc-if value="{{ report }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(23,21,15,.6);display:flex;align-items:{{ sheetAlign }};justify-content:center">
+<div style="width:{{ sheetW }};max-width:100%;background:#F6F3EE;border-radius:{{ sheetR }};padding:28px;box-sizing:border-box;color:#17150F">
+<div style="width:44px;height:44px;border-radius:22px;background:#F3D9D0;color:#C4553A;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">!</div>
+<div style="font-family:'Instrument Serif',serif;font-size:32px;margin-top:12px">Report this person</div>
+<div style="margin-top:16px;border:1px solid #D9D2C5;border-radius:16px;font-size:15px;overflow:hidden"><sc-for list="{{ reasons }}" as="r" hint-placeholder-count="3"><div onClick="{{ r.pick }}" style="padding:14px 18px;border-bottom:{{ r.bb }};cursor:pointer;display:flex;justify-content:space-between;background:{{ r.bg }}"><span>{{ r.name }}</span><span style="color:#C4553A">{{ r.mark }}</span></div></sc-for></div>
+<div onClick="{{ toggleBlock }}" style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:15px;cursor:pointer"><span>Also block this person</span><span style="width:48px;height:28px;border-radius:14px;background:{{ blockBg }};position:relative"><span style="position:absolute;top:3px;left:{{ blockLeft }};width:22px;height:22px;border-radius:11px;background:#fff"></span></span></div>
+<div style="display:flex;gap:10px;margin-top:20px"><div onClick="{{ closeReport }}" style="flex:1;height:52px;border-radius:26px;border:1px solid #D9D2C5;display:flex;align-items:center;justify-content:center;font-weight:500;cursor:pointer">Cancel</div><div onClick="{{ submitReport }}" style="flex:2;height:52px;border-radius:26px;background:#17150F;color:#F6F3EE;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer">Submit and skip</div></div></div></div></sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:50%;top:24px;transform:translateX(-50%);padding:10px 20px;border-radius:20px;background:#F6F3EE;color:#17150F;font-size:14px;font-weight:500;box-shadow:0 4px 20px rgba(0,0,0,.25);white-space:nowrap;z-index:10">{{ toast }}</div></sc-if>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { screen: 'landing', user: false, gender: 'Male', showMe: 'Everyone', country: 'Any', hd: true, age: false, perm: false, dev: 'desktop', nexts: 0, report: false, block: true, reason: 'Inappropriate content', nudge: false, toast: '', p: 0, phase: 'searching', left: false, mic: true, cam: true, mask: 'None', maskOpen: false, chatOpen: false, filterOpen: false, guide: false, msgs: [], draft: '', err: 'net', lang: 'English', langOpen: false };
+  partners = [
+    { l: 'Stranger · Brazil', bg: 'linear-gradient(160deg,#6E5F4B,#3A352C)' },
+    { l: 'Stranger · Japan', bg: 'linear-gradient(160deg,#5B6670,#2A3036)' },
+    { l: 'Stranger · Spain', bg: 'linear-gradient(160deg,#7A5648,#35261F)' },
+    { l: 'Stranger · Kenya', bg: 'linear-gradient(160deg,#4F6355,#232D26)' },
+    { l: 'Stranger · Canada', bg: 'linear-gradient(160deg,#625A73,#2A2633)' }
+  ];
+  L = {
+    English: { h: 'Meet someone new.', sub: 'Free video chat with a stranger.', guest: 'Continue as guest', login: 'Log in', signup: 'Sign up or log in', start: 'Start' },
+    'Español': { h: 'Conoce a alguien nuevo.', sub: 'Videochat gratis con un desconocido.', guest: 'Continuar como invitado', login: 'Entrar', signup: 'Registrarse o entrar', start: 'Empezar' },
+    'Português': { h: 'Conheça alguém novo.', sub: 'Videochat grátis com um estranho.', guest: 'Continuar como convidado', login: 'Entrar', signup: 'Cadastrar ou entrar', start: 'Começar' }
+  };
+  componentWillUnmount() { clearTimeout(this.t); clearTimeout(this.t2); clearTimeout(this.tt); clearTimeout(this.tr); }
+  go(screen, extra) { this.setState({ screen, nudge: false, report: false, filterOpen: false, guide: false, ...(extra || {}) }); }
+  search = () => {
+    clearTimeout(this.t); clearTimeout(this.t2); clearTimeout(this.tr);
+    this.setState({ screen: 'searching', phase: 'searching', nudge: false, report: false, filterOpen: false, left: false, msgs: [], maskOpen: false });
+    this.t = setTimeout(() => this.setState({ phase: 'connecting' }), 1600);
+    this.t2 = setTimeout(() => this.setState(s => ({ screen: 'chat', p: (s.p + 1) % this.partners.length, phase: 'connected' })), 2400);
+  };
+  say(m) { clearTimeout(this.tt); this.setState({ toast: m }); this.tt = setTimeout(() => this.setState({ toast: '' }), 2200); }
+  stopAll() { clearTimeout(this.t); clearTimeout(this.t2); clearTimeout(this.tr); }
+  send = () => {
+    const d = this.state.draft.trim(); if (!d) return;
+    this.setState(s => ({ msgs: [...s.msgs, { me: true, t: d }], draft: '' }));
+    clearTimeout(this.tr);
+    this.tr = setTimeout(() => this.setState(s => ({ msgs: [...s.msgs, { me: false, t: 'Hey! Nice to meet you.' }] })), 1200);
+  };
+  renderVals() {
+    const s = this.state, mob = s.dev === 'mobile', desk = s.dev === 'desktop', sc = s.screen;
+    const pt = this.partners[s.p], guest = !s.user, T = this.L[s.lang];
+    const dark = (on) => on ? { bg: '#17150F', fg: '#F6F3EE' } : { bg: 'transparent', fg: '#6B665C' };
+    const panelOpen = s.chatOpen && sc === 'chat';
+    const sideChat = desk && panelOpen;
+    const quals = ['Auto', 'HD'];
+    const err = s.err === 'perm'
+      ? { t: 'Camera is blocked', b: 'Allow camera and microphone in your browser settings, then try again.', btn: 'Try again' }
+      : { t: 'Connection lost', b: 'Your network dropped. Reconnect to keep chatting.', btn: 'Reconnect' };
+    return {
+      devs: [['desktop', 'Desktop'], ['tablet', 'Tablet'], ['mobile', 'Mobile']].map(([k, n]) => ({ name: n, pick: () => this.setState({ dev: k }), bg: s.dev === k ? '#17150F' : 'transparent', fg: s.dev === k ? '#F6F3EE' : '#17150F' })),
+      isLanding: sc === 'landing', isAuth: sc === 'auth', isStart: sc === 'start', isPerm: sc === 'perm', isError: sc === 'error', isSearching: sc === 'searching', isChat: sc === 'chat',
+      loggedIn: s.user, loggedOut: !s.user, isGuest: guest,
+      stageW: mob ? '390px' : desk ? '1120px' : '768px', stageH: mob ? '844px' : desk ? '700px' : '1024px', stageR: mob ? '36px' : '16px',
+      padX: mob ? '24px' : '56px', h1: mob ? '58px' : '96px', h2: mob ? '34px' : '48px',
+      restart: () => { this.stopAll(); this.setState({ screen: 'landing', user: false, nexts: 0, nudge: false, report: false, filterOpen: false, guide: false, perm: false, age: false, chatOpen: false, maskOpen: false, mask: 'None', mic: true, cam: true, showMe: 'Everyone', country: 'Any' }); },
+      simLeft: () => { if (sc === 'chat') this.setState({ left: true }); else this.say('Open a chat first'); },
+      simNet: () => { if (sc === 'chat' || sc === 'searching') { this.stopAll(); this.go('error', { err: 'net' }); } else this.say('Open a chat first'); },
+      t: T, lang: s.lang, langOpen: s.langOpen,
+      toggleLang: () => this.setState({ langOpen: !s.langOpen }),
+      langs: Object.keys(this.L).map(n => ({ name: n, bg: s.lang === n ? '#ECE7DD' : 'transparent', pick: () => this.setState({ lang: n, langOpen: false }) })),
+      toAuth: () => this.go('auth'), toLanding: () => this.go('landing'), toStart: () => this.go('start'),
+      guestIn: () => this.go('start', { user: false }),
+      login: () => { this.go('start', { user: true }); this.say('Signed in'); },
+      logout: () => this.setState({ user: false, showMe: 'Everyone' }),
+      modeLabel: guest ? 'Guest' : 'Signed in',
+      genders: ['Male', 'Female', 'Couple'].map(n => ({ name: n, pick: () => this.setState({ gender: n }), bg: s.gender === n ? '#17150F' : 'transparent', fg: s.gender === n ? '#F6F3EE' : '#17150F', bd: s.gender === n ? '#17150F' : '#D9D2C5' })),
+      filterSummary: s.showMe + ' · ' + (s.country === 'Any' ? 'Any country' : s.country),
+      quals: quals.map(n => ({ name: n, pick: () => this.setState({ hd: n === 'HD' }), bg: (s.hd ? 'HD' : 'Auto') === n ? '#17150F' : 'transparent', fg: (s.hd ? 'HD' : 'Auto') === n ? '#F6F3EE' : '#17150F' })),
+      ageBg: s.age ? '#17150F' : 'transparent', ageMark: s.age ? '✓' : '', toggleAge: () => this.setState({ age: !s.age }),
+      openGuide: (e) => { e.stopPropagation(); this.setState({ guide: true }); }, closeGuide: () => this.setState({ guide: false }), guide: s.guide,
+      startBg: s.age ? '#C4553A' : '#D9D2C5',
+      startFlow: () => { if (!s.age) { this.say('Please confirm you are 18 or older'); return; } if (s.perm) { this.setState({ nexts: 0 }); this.search(); } else this.go('perm'); },
+      allowPerm: () => { this.setState({ perm: true, nexts: 0 }); this.search(); },
+      denyPerm: () => this.go('error', { err: 'perm' }),
+      errTitle: err.t, errBody: err.b, errBtn: err.btn,
+      retry: () => { if (s.err === 'perm') this.go('perm'); else this.search(); },
+      stop: () => { this.stopAll(); this.go('start', { chatOpen: false, maskOpen: false }); },
+      phaseTitle: s.phase === 'connecting' ? 'Found someone…' : 'Hunting for magic…',
+      phaseSub: s.phase === 'connecting' ? 'Connecting' : 'Usually under 10 seconds',
+      phaseChip: s.phase === 'connecting' ? 'Connecting' : 'Searching',
+      next: () => {
+        const n = s.nexts + 1; this.setState({ nexts: n });
+        if (guest && n === 3) { this.stopAll(); this.setState({ nudge: true }); } else this.search();
+      },
+      dismissNudge: () => { this.setState({ nudge: false }); this.search(); },
+      partnerBg: s.left ? 'linear-gradient(160deg,#2E2A22,#1F1C16)' : pt.bg, partnerLabel: pt.l, left: s.left,
+      dot: s.left ? '#8A8578' : '#6DCB8A', connLabel: s.left ? 'Disconnected' : 'Connected',
+      qualLabel: s.hd ? 'HD' : 'SD',
+      dockSpace: '140px', partnerRight: sideChat ? '324px' : '12px', reportRight: sideChat ? '340px' : '28px',
+      selfPos: mob ? 'top:72px;width:96px;height:132px' : 'bottom:150px;width:' + (desk ? '200px' : '160px') + ';height:' + (desk ? '132px' : '110px'),
+      selfRight: sideChat ? '340px' : (mob ? '24px' : '32px'),
+      selfBg: s.cam ? '#5A5346' : '#17150F', selfLabel: !s.cam ? 'Camera off' : (s.mask !== 'None' ? 'You · ' + s.mask : 'You') + (s.mic ? '' : ' · Muted'),
+      tools: [
+        ['Mic', s.mic ? 'Mic' : 'Mic off', s.mic, () => this.setState({ mic: !s.mic })],
+        ['Cam', s.cam ? 'Camera' : 'Camera off', s.cam, () => this.setState({ cam: !s.cam })],
+        ['Masks', 'Masks', s.maskOpen || s.mask !== 'None', () => this.setState({ maskOpen: !s.maskOpen })],
+        ['Chat', 'Chat', s.chatOpen, () => this.setState({ chatOpen: !s.chatOpen })],
+        ['Filters', 'Filters', false, () => this.setState({ filterOpen: true })]
+      ].map(([k, n, on, pick]) => ({ name: n, pick, ...dark(k === 'Mic' || k === 'Cam' ? on : on) })),
+      maskOpen: s.maskOpen, trayBottom: '152px',
+      masks: ['None', 'Cat', 'Glasses', 'Sparkles', 'Crown'].map(n => ({ name: n, pick: () => this.setState({ mask: n }), bg: s.mask === n ? '#C4553A' : 'rgba(246,243,238,.92)', fg: s.mask === n ? '#fff' : '#17150F' })),
+      chatOpen: panelOpen,
+      panelPos: desk ? 'right:12px;top:12px;bottom:12px;width:300px;border-radius:26px' : 'left:0;right:0;bottom:0;height:52%;border-radius:28px 28px 0 0;z-index:3',
+      toggleChat: () => this.setState({ chatOpen: false }),
+      msgs: s.msgs.map(m => ({ t: m.t, align: m.me ? 'flex-end' : 'flex-start', bg: m.me ? '#17150F' : '#E8E2D6', fg: m.me ? '#F6F3EE' : '#17150F' })),
+      draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }), onKey: (e) => { if (e.key === 'Enter') { this.setState({ draft: e.target.value }, this.send); } },
+      filterOpen: s.filterOpen,
+      openFilters: () => this.setState({ filterOpen: true }),
+      showMe: ['Everyone', 'Women', 'Men'].map(n => { const lock = guest && n !== 'Everyone'; const on = s.showMe === n; return { name: n, lock: lock ? 'ACCOUNT' : '', pick: () => { if (lock) this.say('Sign up to filter by gender'); else this.setState({ showMe: n }); }, bg: on ? '#17150F' : 'transparent', fg: on ? '#F6F3EE' : lock ? '#8A8578' : '#17150F', bd: on ? '#17150F' : '#D9D2C5' }; }),
+      countries: ['Any', 'Brazil', 'Japan', 'Spain', 'Kenya', 'Canada'].map(n => ({ name: n, pick: () => this.setState({ country: n }), bg: s.country === n ? '#17150F' : 'transparent', fg: s.country === n ? '#F6F3EE' : '#17150F', bd: s.country === n ? '#17150F' : '#D9D2C5' })),
+      applyLabel: sc === 'chat' ? 'Apply and find someone' : 'Save',
+      applyFilters: () => { if (sc === 'chat') { this.search(); } else this.setState({ filterOpen: false }); },
+      report: s.report, nudge: s.nudge, toast: s.toast,
+      openReport: () => this.setState({ report: true }), closeReport: () => this.setState({ report: false }),
+      reasons: ['Inappropriate content', 'Harassment', 'Under 18'].map((n, i) => ({ name: n, pick: () => this.setState({ reason: n }), mark: s.reason === n ? '●' : '', bg: s.reason === n ? '#ECE7DD' : 'transparent', bb: i < 2 ? '1px solid #D9D2C5' : 'none' })),
+      toggleBlock: () => this.setState({ block: !s.block }),
+      blockBg: s.block ? '#C4553A' : '#CFC8BA', blockLeft: s.block ? '23px' : '3px',
+      submitReport: () => { this.setState({ report: false }); this.say(s.block ? 'Reported and blocked' : 'Report sent'); this.search(); },
+      sheetAlign: mob ? 'flex-end' : 'center', sheetW: mob ? '100%' : '440px', sheetR: mob ? '32px 32px 0 0' : '28px'
+    };
+  }
+}
+</script>
+</body>
+</html>

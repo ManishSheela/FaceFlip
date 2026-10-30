@@ -1,0 +1,37 @@
+:root {
+  /* ── Primary ── */
+  --color-blue:          oklch(0.55 0.085 250);
+  --color-blue-dark:     oklch(0.45 0.09 250);
+  --color-blue-tint:     oklch(0.93 0.02 250);
+  --color-blue-glow:     oklch(0.82 0.12 250);
+
+  /* ── Neutrals (warm-toned) ── */
+  --color-bg:            oklch(0.955 0.006 75);
+  --color-bg-alt:        oklch(0.97 0.006 75);
+  --color-surface:       #ffffff;
+  --color-border:        oklch(0.87 0.006 75);
+  --color-border-strong: oklch(0.78 0.008 75);
+
+  /* ── Text ── */
+  --color-text:          oklch(0.22 0.012 260);
+  --color-text-sub:      oklch(0.45 0.012 260);
+  --color-text-faint:    oklch(0.60 0.010 260);
+
+  /* ── Dark shell (call / matching) ── */
+  --color-navy:          oklch(0.24 0.03 250);
+  --color-navy-deep:     oklch(0.16 0.025 250);
+  --color-navy-darkest:  oklch(0.10 0.015 250);
+  --color-navy-surface:  oklch(0.28 0.02 250);
+  --color-navy-border:   oklch(0.35 0.02 250);
+  --color-navy-text:     oklch(0.85 0.01 250);
+  --color-navy-text-sub: oklch(0.65 0.02 250);
+
+  /* ── Semantic accents (same chroma/lightness, hue only varies) ── */
+  --color-green:         oklch(0.64 0.13 150);
+  --color-green-tint:    oklch(0.94 0.04 150);
+  --color-amber:         oklch(0.72 0.13 80);
+  --color-amber-tint:    oklch(0.94 0.05 80);
+  --color-red:           oklch(0.52 0.06 25);
+  --color-red-strong:    oklch(0.55 0.17 25);
+  --color-red-tint:      oklch(0.94 0.04 25);
+}

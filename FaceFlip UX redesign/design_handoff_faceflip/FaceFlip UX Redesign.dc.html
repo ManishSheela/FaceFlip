@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:oklch(0.95 0.006 75);font-family:'Inter',sans-serif;color:oklch(0.22 0.012 260)}
+  a{color:oklch(0.5 0.09 250)}a:hover{text-decoration:underline}
+  @keyframes ff-pulse{0%{transform:scale(0.7);opacity:0.8}100%{transform:scale(2);opacity:0}}
+  @keyframes ff-spin{to{transform:rotate(360deg)}}
+  @keyframes ff-orbit1{0%{transform:rotate(0deg) translateX(220px) rotate(0deg)}100%{transform:rotate(360deg) translateX(220px) rotate(-360deg)}}
+  @keyframes ff-orbit2{0%{transform:rotate(120deg) translateX(310px) rotate(-120deg)}100%{transform:rotate(480deg) translateX(310px) rotate(-480deg)}}
+  @keyframes ff-orbit3{0%{transform:rotate(240deg) translateX(170px) rotate(-240deg)}100%{transform:rotate(600deg) translateX(170px) rotate(-600deg)}}
+  @keyframes ff-glow{0%,100%{opacity:0.55}50%{opacity:0.85}}
+  @keyframes ff-grid-drift{0%{background-position:0 0}100%{background-position:40px 40px}}
+</style>
+</helmet>
+
+<div style="display:none"><x-import component-from-global-scope="ChromeWindow" from="./browser-window.jsx ./ios-frame.jsx" hint-size="0,0"></x-import></div>
+
+<!-- Nav -->
+<div style="position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid oklch(0.88 0.006 75);padding:12px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+  <div style="font:900 15px 'Archivo',sans-serif;letter-spacing:-0.01em;margin-right:8px">FaceFliip</div>
+  <sc-for list="{{ screens }}" as="scr" hint-placeholder-count="7">
+    <button onClick="{{ scr.onClick }}" style="font:600 12px 'Inter',sans-serif;padding:7px 15px;border-radius:20px;border:1px solid oklch(0.82 0.006 75);background:{{ scr.bg }};color:{{ scr.color }};cursor:pointer;white-space:nowrap;transition:background 0.15s,color 0.15s">{{ scr.label }}</button>
+  </sc-for>
+</div>
+
+<!-- Preview -->
+<div style="padding:32px;display:flex;justify-content:center">
+<x-import component-from-global-scope="ChromeWindow" width="1180" height="760" url="app.facefliip.com" hint-size="1180,792">
+  <div style="width:1180px;height:760px;position:relative;overflow:hidden;background:oklch(0.955 0.006 75);font-family:'Inter',sans-serif">
+
+    <!-- LANDING -->
+    <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;background:{{ landingBg }};transition:background 0.3s">
+      <div style="height:4px;background:oklch(0.55 0.085 250);flex:none"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;flex:none;position:relative;z-index:5;background:{{ landingNavBg }};box-shadow:0 1px 0 {{ landingBorder }},0 4px 20px oklch(0.55 0.085 250 / 0.06)">
+        <div style="display:flex;align-items:center;gap:12px;flex:none">
+          <div style="width:36px;height:36px;border-radius:10px;background:oklch(0.55 0.085 250);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px oklch(0.55 0.085 250 / 0.2)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          </div>
+          <div>
+            <div style="font:900 17px/1 'Archivo',sans-serif;letter-spacing:-0.02em;color:{{ landingText }}">FaceFliip</div>
+            <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.55 0.085 250);letter-spacing:0.1em">VIDEO CHAT</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex:none">
+          <button onClick="{{ toggleDark }}" style="width:34px;height:34px;border-radius:9px;border:1px solid {{ landingBorder }};background:{{ landingCard }};cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center">{{ darkToggleIcon }}</button>
+          <div style="display:flex;align-items:center;gap:0;border-radius:24px;border:1px solid {{ landingBorder }};background:{{ landingCard }};overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px">
+              <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,oklch(0.55 0.085 250),oklch(0.45 0.1 270));display:flex;align-items:center;justify-content:center;font:800 11px 'Archivo',sans-serif;color:#fff">A</div>
+              <div style="font:600 12px 'Inter',sans-serif;color:{{ landingText }}">Alex</div>
+            </div>
+          </div>
+          <button style="font:600 11px 'Inter',sans-serif;padding:7px 13px;border-radius:9px;border:1px solid oklch(0.65 0.1 25 / 0.3);background:oklch(0.65 0.1 25 / 0.06);color:oklch(0.48 0.1 25);cursor:pointer">Log out</button>
+        </div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;position:relative;overflow:hidden">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px);animation:ff-grid-drift 8s linear infinite"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 700px 500px at 50% 46%, oklch(0.8 0.12 250 / 0.7) 0%, transparent 70%);animation:ff-glow 5s ease-in-out infinite"></div>
+        <div style="position:absolute;top:50%;left:50%;width:0;height:0">
+          <div style="position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,oklch(0.7 0.12 250 / 0.55) 0%,transparent 70%);animation:ff-orbit1 14s linear infinite;transform-origin:0 0"></div>
+          <div style="position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,oklch(0.68 0.1 200 / 0.4) 0%,transparent 70%);animation:ff-orbit2 20s linear infinite;transform-origin:0 0"></div>
+          <div style="position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,oklch(0.72 0.12 270 / 0.48) 0%,transparent 70%);animation:ff-orbit3 10s linear infinite;transform-origin:0 0"></div>
+        </div>
+        <div style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;padding:0 40px">
+          <div style="font:600 11px 'IBM Plex Mono',monospace;letter-spacing:0.14em;color:oklch(0.55 0.085 250)">VIDEO CHAT, REIMAGINED</div>
+          <div style="font:900 58px/1.05 'Archivo',sans-serif;letter-spacing:-0.015em;text-align:center;color:{{ landingText }}">Every flip,<br>a new face.</div>
+          <div style="font:400 16px/1.6 'Inter',sans-serif;color:{{ landingSubText }};text-align:center;max-width:440px">Spontaneous video calls with real people. No scripts, no profiles — just genuine moments.</div>
+          <div style="position:relative;width:480px;margin-top:6px">
+            <span style="position:absolute;top:-7px;left:-7px;font:400 14px monospace;color:oklch(0.74 0.006 75)">+</span>
+            <span style="position:absolute;top:-7px;right:-7px;font:400 14px monospace;color:oklch(0.74 0.006 75)">+</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;border:1px solid oklch(0.82 0.006 75);border-bottom:none;background:#fff;padding:16px 20px;border-radius:8px 8px 0 0">
+              <div>
+                <div style="font:600 14px 'Inter',sans-serif">I'm 18 or older</div>
+                <div style="font:400 12px 'Inter',sans-serif;color:oklch(0.55 0.01 250);margin-top:2px">You must be an adult to use FaceFliip.</div>
+              </div>
+              <div style="width:44px;height:24px;border-radius:12px;background:oklch(0.55 0.085 250);flex:none;position:relative"><div style="position:absolute;top:2px;left:22px;width:20px;height:20px;border-radius:50%;background:#fff"></div></div>
+            </div>
+            <button style="width:100%;padding:16px;background:oklch(0.55 0.085 250);color:#fff;border:none;border-radius:0 0 8px 8px;font:700 15px 'Archivo',sans-serif;cursor:pointer;letter-spacing:0.01em;display:flex;align-items:center;justify-content:center;gap:10px">
+              <span>Flip into something real</span><span style="font-size:17px">→</span>
+            </button>
+            <span style="position:absolute;bottom:-7px;left:-7px;font:400 14px monospace;color:oklch(0.74 0.006 75)">+</span>
+            <span style="position:absolute;bottom:-7px;right:-7px;font:400 14px monospace;color:oklch(0.74 0.006 75)">+</span>
+          </div>
+          <div style="display:flex;gap:0;border:1px solid {{ landingBorder }};border-radius:10px;background:{{ landingCard }};overflow:hidden;margin-top:4px">
+            <div style="flex:1;padding:14px 20px;display:flex;flex-direction:column;align-items:center;gap:3px;border-right:1px solid {{ landingBorder }}">
+              <div style="font:900 22px 'Archivo',sans-serif;letter-spacing:-0.01em;color:{{ landingText }}">18,204</div>
+              <div style="font:500 10px 'IBM Plex Mono',monospace;color:{{ landingSubText }};letter-spacing:0.06em">ONLINE NOW</div>
+            </div>
+            <div style="flex:1;padding:14px 20px;display:flex;flex-direction:column;align-items:center;gap:3px;border-right:1px solid {{ landingBorder }}">
+              <div style="font:900 22px 'Archivo',sans-serif;letter-spacing:-0.01em;color:{{ landingText }}">4.2M+</div>
+              <div style="font:500 10px 'IBM Plex Mono',monospace;color:{{ landingSubText }};letter-spacing:0.06em">FLIPS TODAY</div>
+            </div>
+            <div style="flex:1;padding:14px 20px;display:flex;flex-direction:column;align-items:center;gap:3px">
+              <div style="font:900 22px 'Archivo',sans-serif;letter-spacing:-0.01em;color:{{ landingText }}">190+</div>
+              <div style="font:500 10px 'IBM Plex Mono',monospace;color:{{ landingSubText }};letter-spacing:0.06em">COUNTRIES</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <sc-for list="{{ featureCards }}" as="fc" hint-placeholder-count="3">
+              <div style="flex:1;border:1px solid oklch(0.87 0.006 75);border-radius:8px;padding:14px 16px;background:oklch(0.98 0.004 75)">
+                <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:0.08em;color:oklch(0.55 0.085 250)">{{ fc.eyebrow }}</div>
+                <div style="font:700 14px 'Archivo',sans-serif;margin:5px 0 4px">{{ fc.title }}</div>
+                <div style="font:400 11.5px/1.4 'Inter',sans-serif;color:oklch(0.5 0.012 260)">{{ fc.desc }}</div>
+              </div>
+            </sc-for>
+            <div style="flex:1;border:1px solid oklch(0.87 0.006 75);border-radius:8px;padding:14px 16px;background:oklch(0.93 0.04 80 / 0.4)">
+              <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:0.08em;color:oklch(0.58 0.13 80)">PREMIUM</div>
+              <div style="font:700 14px 'Archivo',sans-serif;margin:5px 0 4px">Unlock filters</div>
+              <div style="font:400 11.5px/1.4 'Inter',sans-serif;color:oklch(0.5 0.012 260)">Gender, HD video, ad-free calls.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- AUTH -->
+    <sc-if value="{{ isAuth }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;background:oklch(0.955 0.006 75);position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px);animation:ff-grid-drift 8s linear infinite"></div>
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse 700px 500px at 50% 50%, oklch(0.82 0.12 250 / 0.65) 0%, transparent 68%);animation:ff-glow 5s ease-in-out infinite"></div>
+      <div style="position:absolute;top:50%;left:50%;width:0;height:0">
+        <div style="position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,oklch(0.72 0.12 250 / 0.5) 0%,transparent 70%);animation:ff-orbit1 14s linear infinite;transform-origin:0 0"></div>
+        <div style="position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,oklch(0.68 0.1 200 / 0.38) 0%,transparent 70%);animation:ff-orbit2 20s linear infinite;transform-origin:0 0"></div>
+      </div>
+      <div style="height:4px;background:oklch(0.24 0.03 250);flex:none;position:relative;z-index:1"></div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;z-index:1">
+        <div style="width:390px;background:#fff;border-radius:14px;box-shadow:0 20px 60px oklch(0.15 0.01 260 / 0.12);padding:32px;position:relative">
+          <div style="position:absolute;top:16px;right:18px;font:400 18px sans-serif;color:oklch(0.65 0.01 250);cursor:pointer">×</div>
+          <div style="font:900 24px 'Archivo',sans-serif;margin-bottom:6px">Jump in</div>
+          <div style="font:400 13.5px/1.55 'Inter',sans-serif;color:oklch(0.48 0.012 260);margin-bottom:22px">Guest sessions don't save history or unlock filters. Sign up anytime — your session keeps going.</div>
+          <button style="width:100%;padding:14px;background:oklch(0.55 0.085 250);color:#fff;border:none;border-radius:8px;font:700 14px 'Inter',sans-serif;margin-bottom:10px;cursor:pointer">Continue as Guest</button>
+          <div style="display:flex;align-items:center;gap:10px;margin:14px 0"><div style="flex:1;height:1px;background:oklch(0.88 0.006 75)"></div><div style="font:400 11px 'IBM Plex Mono',monospace;color:oklch(0.6 0.01 250)">OR</div><div style="flex:1;height:1px;background:oklch(0.88 0.006 75)"></div></div>
+          <button style="width:100%;padding:13px;background:#fff;color:oklch(0.22 0.012 260);border:1.5px solid oklch(0.8 0.006 75);border-radius:8px;font:600 14px 'Inter',sans-serif;margin-bottom:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">
+            <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            Continue with Google
+          </button>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- PREFERENCES -->
+    <sc-if value="{{ isOnboarding }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden;background:oklch(0.955 0.006 75)">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px);animation:ff-grid-drift 8s linear infinite"></div>
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse 700px 500px at 50% 50%, oklch(0.82 0.12 250 / 0.65) 0%, transparent 68%);animation:ff-glow 5s ease-in-out infinite"></div>
+      <div style="position:absolute;top:50%;left:50%;width:0;height:0">
+        <div style="position:absolute;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,oklch(0.72 0.12 250 / 0.5) 0%,transparent 70%);animation:ff-orbit1 14s linear infinite;transform-origin:0 0"></div>
+        <div style="position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,oklch(0.68 0.1 200 / 0.38) 0%,transparent 70%);animation:ff-orbit2 20s linear infinite;transform-origin:0 0"></div>
+      </div>
+      <div style="height:4px;background:oklch(0.24 0.03 250);flex:none;position:relative;z-index:1"></div>
+      <div style="padding:18px 40px;display:flex;align-items:center;justify-content:space-between;flex:none;position:relative;z-index:1">
+        <div style="font:900 18px 'Archivo',sans-serif">FaceFliip</div>
+        <div style="font:400 12px 'IBM Plex Mono',monospace;color:oklch(0.6 0.01 250)">Step 2 of 3</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 40px 36px;gap:24px;overflow:auto;position:relative;z-index:1">
+        <div style="max-width:540px;width:100%;display:flex;flex-direction:column;gap:22px">
+          <div>
+            <div style="font:900 28px 'Archivo',sans-serif;margin-bottom:6px">Quick setup</div>
+            <div style="font:400 13.5px 'Inter',sans-serif;color:oklch(0.48 0.012 260)">You can tweak all of this mid-call — nothing here is set in stone.</div>
+          </div>
+          <!-- Gender filter — locked for guests -->
+          <div style="position:relative">
+            <div style="font:700 13px 'Inter',sans-serif;margin-bottom:10px">Match with</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;opacity:0.45;pointer-events:none">
+              <sc-for list="{{ genderOptions }}" as="g" hint-placeholder-count="3">
+                <div style="padding:9px 16px;border-radius:20px;font:600 13px 'Inter',sans-serif;border:1px solid oklch(0.82 0.006 75);background:#fff;color:oklch(0.35 0.012 260)">{{ g.label }}</div>
+              </sc-for>
+            </div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;top:26px">
+              <div style="display:flex;align-items:center;gap:7px;background:oklch(0.95 0.04 75);border:1px solid oklch(0.72 0.13 80);border-radius:20px;padding:7px 14px">
+                <div style="width:14px;height:16px;border-radius:3px;border:2px solid oklch(0.58 0.13 80);position:relative"><div style="position:absolute;top:-6px;left:1px;width:8px;height:8px;border-radius:50%;border:2px solid oklch(0.58 0.13 80)"></div></div>
+                <div style="font:700 11.5px 'Inter',sans-serif;color:oklch(0.4 0.12 80)">Premium only</div>
+              </div>
+            </div>
+            <div style="margin-top:10px;padding:12px 14px;background:oklch(0.94 0.04 75);border-radius:8px;display:flex;align-items:center;justify-content:space-between">
+              <div style="font:400 12.5px 'Inter',sans-serif;color:oklch(0.4 0.08 75)">Guests always match with everyone.</div>
+              <button style="font:700 12px 'Inter',sans-serif;padding:7px 14px;border-radius:14px;background:oklch(0.72 0.13 80);border:none;color:#fff;cursor:pointer">Unlock with Premium</button>
+            </div>
+          </div>
+          <!-- I am -->
+          <div>
+            <div style="font:700 13px 'Inter',sans-serif;margin-bottom:10px">I am</div>
+            <div style="display:flex;gap:8px">
+              <div style="flex:1;padding:10px 14px;border-radius:8px;font:600 13px 'Inter',sans-serif;border:1.5px solid oklch(0.55 0.085 250);background:oklch(0.93 0.02 250);color:oklch(0.35 0.09 250);text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(0.55 0.085 250)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><line x1="14.5" y1="9.5" x2="21" y2="3"/><polyline points="16 3 21 3 21 8"/></svg>
+                Male
+              </div>
+              <div style="flex:1;padding:10px 14px;border-radius:8px;font:600 13px 'Inter',sans-serif;border:1.5px solid oklch(0.82 0.006 75);background:#fff;color:oklch(0.45 0.012 260);text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.1 330)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/><line x1="18" y1="12" x2="18" y2="18"/><line x1="15" y1="15" x2="21" y2="15"/></svg>
+                Female
+              </div>
+              <div style="flex:1;padding:10px 14px;border-radius:8px;font:600 13px 'Inter',sans-serif;border:1.5px solid oklch(0.82 0.006 75);background:#fff;color:oklch(0.45 0.012 260);text-align:center;cursor:pointer">Other</div>
+            </div>
+          </div>
+          <!-- Video quality -->
+          <div>
+            <div style="font:700 13px 'Inter',sans-serif;margin-bottom:10px">Video quality</div>
+            <div style="display:flex;gap:8px">
+              <sc-for list="{{ qualityOptions }}" as="q" hint-placeholder-count="3">
+                <div style="flex:1">
+                  <div style="padding:10px 14px;border-radius:8px;font:600 13px 'Inter',sans-serif;border:1.5px solid {{ q.border }};background:{{ q.bg }};color:{{ q.color }};text-align:center;position:relative">
+                    {{ q.label }}
+                    <sc-if value="{{ q.locked }}" hint-placeholder-val="{{ false }}">
+                      <span style="position:absolute;top:-7px;right:-7px;font:700 9px 'Inter',sans-serif;background:oklch(0.72 0.13 80);color:#fff;padding:2px 6px;border-radius:8px">PRO</span>
+                    </sc-if>
+                  </div>
+                  <div style="font:400 11px 'Inter',sans-serif;color:oklch(0.55 0.01 250);text-align:center;margin-top:4px">{{ q.sub }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:8px">
+            <button style="padding:13px 32px;background:oklch(0.55 0.085 250);color:#fff;border:none;border-radius:8px;font:700 14px 'Inter',sans-serif;cursor:pointer">Continue →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- MATCHING -->
+    <sc-if value="{{ isMatching }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;height:100%;background:oklch(0.16 0.025 250);position:relative;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 32px">
+        <div style="font:900 16px 'Archivo',sans-serif;color:#fff">FaceFliip</div>
+        <button style="width:30px;height:30px;border-radius:50%;border:1px solid oklch(0.4 0.02 250);background:transparent;color:oklch(0.7 0.01 250);font:400 16px sans-serif;cursor:pointer">×</button>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px">
+        <div style="position:relative;width:140px;height:140px;display:flex;align-items:center;justify-content:center">
+          <div style="position:absolute;inset:0;border-radius:50%;border:2px solid oklch(0.55 0.085 250);animation:ff-pulse 2s ease-out infinite"></div>
+          <div style="position:absolute;inset:0;border-radius:50%;border:2px solid oklch(0.55 0.085 250);animation:ff-pulse 2s ease-out infinite 0.75s"></div>
+          <div style="width:88px;height:88px;border-radius:50%;background:oklch(0.28 0.02 250)"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+          <div style="font:700 16px 'Inter',sans-serif;color:#fff">Looking for your next flip…</div>
+          <div style="font:500 12px 'IBM Plex Mono',monospace;color:oklch(0.6 0.02 250)">00:07</div>
+          <div style="font:400 12.5px 'Inter',sans-serif;color:oklch(0.5 0.02 250)">Tip: say hi first. Works every time.</div>
+        </div>
+        <button style="margin-top:4px;padding:11px 26px;border-radius:22px;border:1px solid oklch(0.4 0.02 250);background:transparent;color:#fff;font:600 13px 'Inter',sans-serif;cursor:pointer">Cancel</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- MATCH FOUND -->
+    <sc-if value="{{ isMatchFound }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;height:100%;background:oklch(0.16 0.025 250);display:flex;position:relative">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border-right:1px solid oklch(0.25 0.02 250)">
+        <div style="width:96px;height:96px;border-radius:50%;background:oklch(0.28 0.025 330);border:2px solid oklch(0.45 0.08 330)"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div style="font:500 10px 'IBM Plex Mono',monospace;color:oklch(0.55 0.02 250);letter-spacing:0.08em">YOU</div>
+          <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:14px;background:oklch(0.28 0.02 250)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.75 0.18 330)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/><line x1="18" y1="12" x2="18" y2="18"/><line x1="15" y1="15" x2="21" y2="15"/></svg>
+            <span style="font:600 12px 'Inter',sans-serif;color:oklch(0.82 0.14 330)">Female</span>
+          </div>
+        </div>
+      </div>
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2">
+        <div style="width:14px;height:14px;border-radius:50%;background:oklch(0.64 0.13 150);box-shadow:0 0 0 6px oklch(0.64 0.13 150 / 0.2)"></div>
+        <div style="font:900 13px 'Archivo',sans-serif;color:#fff;white-space:nowrap">Found!</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+        <div style="width:96px;height:96px;border-radius:50%;background:oklch(0.26 0.025 250);border:2px solid oklch(0.42 0.08 250)"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <div style="font:500 10px 'IBM Plex Mono',monospace;color:oklch(0.55 0.02 250);letter-spacing:0.08em">THEM</div>
+          <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:14px;background:oklch(0.28 0.02 250)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.18 250)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><line x1="14.5" y1="9.5" x2="21" y2="3"/><polyline points="16 3 21 3 21 8"/></svg>
+            <span style="font:600 12px 'Inter',sans-serif;color:oklch(0.75 0.14 250)">Male</span>
+          </div>
+        </div>
+      </div>
+      <div style="position:absolute;bottom:0;left:0;right:0;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;background:oklch(0.12 0.02 250 / 0.8);backdrop-filter:blur(8px)">
+        <div style="font:500 12px 'IBM Plex Mono',monospace;color:oklch(0.55 0.02 250)">connecting in 2s…</div>
+        <button style="padding:9px 18px;border-radius:18px;border:1px solid oklch(0.4 0.02 250);background:transparent;color:oklch(0.7 0.02 250);font:600 12px 'Inter',sans-serif;cursor:pointer">Not feeling it →</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ACTIVE CALL -->
+    <sc-if value="{{ isActiveCall }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;height:100%;background:oklch(0.1 0.015 250);position:relative;display:flex">
+
+      <!-- Settings drawer -->
+      <sc-if value="{{ settingsDrawer }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;top:0;left:0;width:310px;height:100%;background:oklch(0.16 0.025 250);border-right:1px solid oklch(0.28 0.02 250);z-index:20;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid oklch(0.24 0.02 250)">
+          <div style="font:700 14px 'Archivo',sans-serif;color:#fff">Settings</div>
+          <button onClick="{{ toggleSettings }}" style="background:none;border:none;color:oklch(0.6 0.02 250);font:400 18px sans-serif;cursor:pointer;line-height:1">×</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid oklch(0.24 0.02 250)">
+            <div style="position:relative">
+              <div style="width:64px;height:64px;border-radius:50%;background:oklch(0.35 0.04 250);border:2px solid oklch(0.45 0.085 250)"></div>
+              <div style="position:absolute;bottom:0;right:0;width:20px;height:20px;border-radius:50%;background:oklch(0.55 0.085 250);border:2px solid oklch(0.16 0.025 250);display:flex;align-items:center;justify-content:center">
+                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+              </div>
+            </div>
+            <div style="font:600 13px 'Inter',sans-serif;color:#fff">Your profile</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:0.06em;color:oklch(0.55 0.02 250)">DISPLAY NAME</div>
+              <div style="background:oklch(0.22 0.02 250);border:1px solid oklch(0.32 0.02 250);border-radius:8px;padding:10px 12px;font:400 13px 'Inter',sans-serif;color:#fff">Alex</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="font:600 10px 'IBM Plex Mono',monospace;letter-spacing:0.06em;color:oklch(0.55 0.02 250)">GENDER</div>
+              <div style="display:flex;gap:6px">
+                <div style="flex:1;padding:9px;border-radius:8px;background:oklch(0.55 0.085 250);font:600 12px 'Inter',sans-serif;color:#fff;text-align:center;cursor:pointer">Male</div>
+                <div style="flex:1;padding:9px;border-radius:8px;background:oklch(0.22 0.02 250);font:600 12px 'Inter',sans-serif;color:oklch(0.6 0.02 250);text-align:center;cursor:pointer">Female</div>
+                <div style="flex:1;padding:9px;border-radius:8px;background:oklch(0.22 0.02 250);font:600 12px 'Inter',sans-serif;color:oklch(0.6 0.02 250);text-align:center;cursor:pointer">Other</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:8px;background:oklch(0.22 0.02 250)">
+              <div style="font:600 12px 'Inter',sans-serif;color:#fff">Notifications</div>
+              <div style="width:36px;height:20px;border-radius:10px;background:oklch(0.55 0.085 250);position:relative;flex:none"><div style="position:absolute;top:2px;left:18px;width:16px;height:16px;border-radius:50%;background:#fff"></div></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:8px;background:oklch(0.22 0.02 250)">
+              <div style="font:600 12px 'Inter',sans-serif;color:#fff">Show online status</div>
+              <div style="width:36px;height:20px;border-radius:10px;background:oklch(0.55 0.085 250);position:relative;flex:none"><div style="position:absolute;top:2px;left:18px;width:16px;height:16px;border-radius:50%;background:#fff"></div></div>
+            </div>
+          </div>
+          <button style="width:100%;padding:12px;background:oklch(0.55 0.085 250);border:none;border-radius:8px;font:700 13px 'Inter',sans-serif;color:#fff;cursor:pointer;margin-top:4px">Save changes</button>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- Friends drawer -->
+      <sc-if value="{{ friendsDrawer }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;top:0;left:0;width:310px;height:100%;background:oklch(0.16 0.025 250);border-right:1px solid oklch(0.28 0.02 250);z-index:20;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid oklch(0.24 0.02 250)">
+          <div style="font:700 14px 'Archivo',sans-serif;color:#fff">Flip Friends</div>
+          <button onClick="{{ toggleFriendsDrawer }}" style="background:none;border:none;color:oklch(0.6 0.02 250);font:400 18px sans-serif;cursor:pointer;line-height:1">×</button>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px">
+          <div style="background:oklch(0.28 0.04 250);border:1px solid oklch(0.55 0.085 250 / 0.4);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+            <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.55 0.085 250);letter-spacing:0.06em">FRIEND REQUEST</div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:36px;height:36px;border-radius:50%;background:oklch(0.38 0.04 200);flex:none"></div>
+              <div style="flex:1">
+                <div style="font:600 13px 'Inter',sans-serif;color:#fff">Sam T.</div>
+                <div style="font:400 11px 'Inter',sans-serif;color:oklch(0.55 0.02 250)">from your last flip</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button style="flex:1;padding:7px;border-radius:8px;background:oklch(0.55 0.085 250);border:none;color:#fff;font:700 11px 'Inter',sans-serif;cursor:pointer">Accept</button>
+              <button style="flex:1;padding:7px;border-radius:8px;background:oklch(0.28 0.02 250);border:1px solid oklch(0.38 0.02 250);color:oklch(0.65 0.02 250);font:600 11px 'Inter',sans-serif;cursor:pointer">Decline</button>
+            </div>
+          </div>
+          <sc-for list="{{ friendsList }}" as="fr" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:oklch(0.22 0.02 250)">
+              <div style="position:relative;flex:none">
+                <div style="width:38px;height:38px;border-radius:50%;background:oklch(0.35 0.04 {{ fr.hue }})"></div>
+                <div style="position:absolute;bottom:1px;right:1px;width:9px;height:9px;border-radius:50%;background:{{ fr.onlineDot }};border:2px solid oklch(0.22 0.02 250)"></div>
+              </div>
+              <div style="flex:1">
+                <div style="font:600 13px 'Inter',sans-serif;color:#fff">{{ fr.name }}</div>
+                <div style="font:400 11px 'Inter',sans-serif;color:{{ fr.statusColor }};margin-top:1px">{{ fr.statusText }}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex:none">
+                <button style="width:30px;height:30px;border-radius:50%;background:oklch(0.28 0.02 250);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(0.72 0.12 150)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.16 11a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.11 0h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.09 7.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21 14.92z"/></svg>
+                </button>
+                <button style="width:30px;height:30px;border-radius:50%;background:oklch(0.28 0.02 250);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.085 250)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <!-- LEFT — Your feed -->
+      <div style="flex:1;position:relative;border-right:1px solid oklch(0.22 0.02 250);overflow:hidden">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,oklch(0.13 0.015 250) 0 18px,oklch(0.11 0.015 250) 18px 36px);display:flex;align-items:center;justify-content:center;filter:{{ blurFilter }}">
+          <div style="font:500 11px 'IBM Plex Mono',monospace;color:oklch(0.38 0.02 250);letter-spacing:0.06em">YOUR VIDEO FEED</div>
+        </div>
+        <div style="position:absolute;top:14px;right:14px;height:32px;display:flex;align-items:center;gap:8px;background:oklch(0 0 0 / 0.52);backdrop-filter:blur(12px);padding:0 12px;border-radius:24px;border:1px solid oklch(1 0 0 / 0.1);z-index:5;white-space:nowrap">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="oklch(0.7 0.02 250)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.6 0.02 250);letter-spacing:0.06em">BLUR</div>
+          <input type="range" min="0" max="1" step="0.1" value="{{ blurLevel }}" onChange="{{ setBlur }}" style="width:80px;accent-color:oklch(0.55 0.085 250);cursor:pointer"/>
+          <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.75 0.085 250);min-width:14px">{{ blurLevel }}</div>
+        </div>
+        <div style="position:absolute;top:14px;left:14px;z-index:10">
+          <button onClick="{{ toggleMenu }}" style="width:32px;height:32px;border-radius:50%;background:oklch(0 0 0 / 0.52);backdrop-filter:blur(12px);border:1px solid oklch(1 0 0 / 0.1);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px">
+            <div style="width:14px;height:1.5px;background:#fff;border-radius:1px"></div>
+            <div style="width:14px;height:1.5px;background:#fff;border-radius:1px"></div>
+            <div style="width:14px;height:1.5px;background:#fff;border-radius:1px"></div>
+          </button>
+          <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;top:38px;left:0;background:oklch(0.18 0.02 250);backdrop-filter:blur(16px);border:1px solid oklch(1 0 0 / 0.1);border-radius:12px;padding:6px;min-width:140px;display:flex;flex-direction:column;gap:2px">
+              <button style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:transparent;border:none;color:#fff;font:600 12px 'Inter',sans-serif;cursor:pointer;width:100%;text-align:left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.72 0.12 150)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M18 21a6 6 0 0 0-12 0"/><line x1="19" y1="8" x2="23" y2="8"/><line x1="21" y1="6" x2="21" y2="10"/></svg>
+                Add Friend
+              </button>
+              <button onClick="{{ toggleFriendsDrawer }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:transparent;border:none;color:#fff;font:600 12px 'Inter',sans-serif;cursor:pointer;width:100%;text-align:left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.085 250)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Friends
+              </button>
+              <button onClick="{{ toggleSettings }}" style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:transparent;border:none;color:#fff;font:600 12px 'Inter',sans-serif;cursor:pointer;width:100%;text-align:left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.085 250)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Settings
+              </button>
+              <div style="height:1px;background:oklch(1 0 0 / 0.08);margin:2px 0"></div>
+              <button style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:transparent;border:none;color:oklch(0.72 0.12 25);font:600 12px 'Inter',sans-serif;cursor:pointer;width:100%;text-align:left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.15 25)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Exit
+              </button>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+
+      <!-- RIGHT — Partner feed + chat overlay -->
+      <div style="flex:1;position:relative;overflow:hidden;display:flex;flex-direction:column">
+        <sc-if value="{{ partnerConnecting }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;inset:0;background:oklch(0.1 0.015 250 / 0.88);backdrop-filter:blur(4px);z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+            <div style="width:40px;height:40px;border-radius:50%;border:3px solid oklch(0.3 0.02 250);border-top-color:oklch(0.55 0.085 250);animation:ff-spin 0.85s linear infinite"></div>
+            <div style="font:600 12px 'IBM Plex Mono',monospace;color:oklch(0.7 0.02 250);letter-spacing:0.04em">SHUFFLING FACES…</div>
+          </div>
+        </sc-if>
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,oklch(0.15 0.018 250) 0 18px,oklch(0.125 0.018 250) 18px 36px);display:flex;align-items:center;justify-content:center">
+          <div style="font:500 11px 'IBM Plex Mono',monospace;color:oklch(0.42 0.02 250);letter-spacing:0.06em">PARTNER VIDEO FEED</div>
+        </div>
+        <div style="position:absolute;top:14px;left:14px;height:32px;display:flex;align-items:center;gap:6px;background:oklch(0 0 0 / 0.52);backdrop-filter:blur(12px);padding:0 12px;border-radius:24px;border:1px solid oklch(1 0 0 / 0.1);z-index:2">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.18 250)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><line x1="14.5" y1="9.5" x2="21" y2="3"/><polyline points="16 3 21 3 21 8"/></svg>
+          <div style="font:600 11px 'Inter',sans-serif;color:oklch(0.75 0.14 250)">Male</div>
+        </div>
+        <sc-if value="{{ chatOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute;bottom:0;left:0;right:0;background:oklch(0 0 0 / 0.55);backdrop-filter:blur(10px);border-top:1px solid oklch(1 0 0 / 0.08);display:flex;flex-direction:column;gap:8px;padding:12px 14px;z-index:2">
+          <div style="display:flex;flex-direction:column;gap:6px;height:160px;overflow-y:auto;padding-right:4px">
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.65 0.18 250);flex:none">THEM</div>
+              <div style="background:oklch(0.28 0.02 250);color:#fff;font:400 12px 'Inter',sans-serif;padding:6px 10px;border-radius:12px 12px 12px 2px;max-width:200px">Hey! Where are you from? 👋</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end;justify-content:flex-end">
+              <div style="background:oklch(0.45 0.085 250);color:#fff;font:400 12px 'Inter',sans-serif;padding:6px 10px;border-radius:12px 12px 2px 12px;max-width:200px">India! You?</div>
+              <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.75 0.14 330);flex:none">YOU</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.65 0.18 250);flex:none">THEM</div>
+              <div style="background:oklch(0.28 0.02 250);color:#fff;font:400 12px 'Inter',sans-serif;padding:6px 10px;border-radius:12px 12px 12px 2px;max-width:200px">I'm from Germany! Nice to meet you 😊</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end;justify-content:flex-end">
+              <div style="background:oklch(0.45 0.085 250);color:#fff;font:400 12px 'Inter',sans-serif;padding:6px 10px;border-radius:12px 12px 2px 12px;max-width:200px">Oh cool! What do you do?</div>
+              <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.75 0.14 330);flex:none">YOU</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.65 0.18 250);flex:none">THEM</div>
+              <div style="background:oklch(0.28 0.02 250);color:#fff;font:400 12px 'Inter',sans-serif;padding:6px 10px;border-radius:12px 12px 12px 2px;max-width:200px">I'm a designer 🎨 you?</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:flex-end;justify-content:flex-end">
+              <div style="background:oklch(0.45 0.085 250);color:#fff;font:400 12px 'Inter',sans-serif;padding:6px 10px;border-radius:12px 12px 2px 12px;max-width:200px">Dev! We should collab 😄</div>
+              <div style="font:600 10px 'IBM Plex Mono',monospace;color:oklch(0.75 0.14 330);flex:none">YOU</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <div style="flex:1;background:oklch(1 0 0 / 0.08);border:1px solid oklch(1 0 0 / 0.12);border-radius:20px;padding:8px 14px;font:400 12px 'Inter',sans-serif;color:oklch(0.6 0.01 250)">Type a message…</div>
+            <button style="width:32px;height:32px;border-radius:50%;background:oklch(0.55 0.085 250);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+        </sc-if>
+      </div>
+
+      <!-- CHAT WITH — top right of partner feed -->
+      <div style="position:absolute;top:14px;right:14px;height:32px;display:flex;align-items:center;gap:6px;background:oklch(0 0 0 / 0.52);backdrop-filter:blur(12px);padding:0 6px 0 12px;border-radius:24px;border:1px solid oklch(1 0 0 / 0.1);z-index:2">
+        <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.55 0.02 250);letter-spacing:0.08em;margin-right:2px">CHAT WITH</div>
+        <div style="padding:5px 12px;border-radius:16px;background:oklch(0.55 0.085 250);font:700 11px 'Inter',sans-serif;color:#fff;cursor:pointer">Anyone</div>
+        <div style="padding:5px 12px;border-radius:16px;background:oklch(1 0 0 / 0.08);font:600 11px 'Inter',sans-serif;color:oklch(0.72 0.14 250);cursor:pointer;display:flex;align-items:center;gap:5px">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="oklch(0.65 0.18 250)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><line x1="14.5" y1="9.5" x2="21" y2="3"/><polyline points="16 3 21 3 21 8"/></svg>
+          Male
+        </div>
+        <div style="padding:5px 12px;border-radius:16px;background:oklch(1 0 0 / 0.08);font:600 11px 'Inter',sans-serif;color:oklch(0.78 0.14 330);cursor:pointer;display:flex;align-items:center;gap:5px">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="oklch(0.75 0.18 330)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/><line x1="18" y1="12" x2="18" y2="18"/><line x1="15" y1="15" x2="21" y2="15"/></svg>
+          Female
+        </div>
+      </div>
+
+      <!-- CONTROL DOCK -->
+      <div style="position:absolute;bottom:16px;left:25%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:oklch(0 0 0 / 0.5);backdrop-filter:blur(10px);padding:14px 28px;border-radius:44px;z-index:2">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <button onClick="{{ toggleMic }}" style="width:48px;height:48px;border-radius:50%;background:{{ micBg }};border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative">
+            <div style="width:12px;height:18px;border-radius:6px;border:2px solid #fff"></div>
+            <sc-if value="{{ micMuted }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;width:2px;height:32px;background:#fff;border-radius:1px;transform:rotate(45deg);opacity:0.9"></div></sc-if>
+          </button>
+          <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.7 0.01 250);letter-spacing:0.04em">{{ micLabel }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <button onClick="{{ toggleCam }}" style="width:48px;height:48px;border-radius:50%;background:{{ camBg }};border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative">
+            <div style="width:18px;height:13px;border-radius:3px;border:2px solid #fff"></div>
+            <sc-if value="{{ camOff }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;width:2px;height:32px;background:#fff;border-radius:1px;transform:rotate(45deg);opacity:0.9"></div></sc-if>
+          </button>
+          <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.7 0.01 250);letter-spacing:0.04em">{{ camLabel }}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <button onClick="{{ goNextMatch }}" style="width:68px;height:68px;border-radius:50%;background:oklch(0.55 0.085 250);border:none;color:#fff;font:700 11px 'Inter',sans-serif;cursor:pointer;line-height:1.3;box-shadow:0 0 0 4px oklch(0.55 0.085 250 / 0.25)">Flip<br>again</button>
+          <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.55 0.085 250);letter-spacing:0.04em">NEXT</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <button onClick="{{ toggleChat }}" style="width:48px;height:48px;border-radius:50%;background:{{ chatBg }};border:none;cursor:pointer;display:flex;align-items:center;justify-content:center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.7 0.01 250);letter-spacing:0.04em">CHAT</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+          <button onClick="{{ goReport }}" style="width:48px;height:48px;border-radius:50%;background:oklch(0.28 0.015 250);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.75 0.1 25)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H4z"/><path d="M4 16l4-4"/><circle cx="12" cy="10" r="1" fill="oklch(0.75 0.1 25)" stroke="none"/></svg>
+          </button>
+          <div style="font:500 9px 'IBM Plex Mono',monospace;color:oklch(0.7 0.01 250);letter-spacing:0.04em">REPORT</div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- REPORT / BLOCK -->
+    <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+    <div style="width:100%;height:100%;background:oklch(0.1 0.015 250);position:relative">
+      <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,oklch(0.15 0.018 250) 0 18px,oklch(0.125 0.018 250) 18px 36px);opacity:0.3"></div>
+      <div style="position:absolute;inset:0;background:oklch(0.06 0.01 250 / 0.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center">
+        <div style="width:420px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px oklch(0 0 0 / 0.3)">
+          <div style="padding:20px 24px 16px;border-bottom:1px solid oklch(0.92 0.005 75);display:flex;align-items:center;gap:12px">
+            <div style="width:36px;height:36px;border-radius:10px;background:oklch(0.95 0.04 25);display:flex;align-items:center;justify-content:center;flex:none">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="oklch(0.52 0.1 25)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div>
+              <div style="font:700 16px 'Archivo',sans-serif">Report this user</div>
+              <div style="font:400 12px 'Inter',sans-serif;color:oklch(0.55 0.01 250);margin-top:1px">Your report is anonymous. We review every one.</div>
+            </div>
+          </div>
+          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:4px">
+            <sc-for list="{{ reportReasons }}" as="r" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:{{ r.rowBg }};cursor:pointer">
+                <div style="width:18px;height:18px;border-radius:50%;border:2px solid {{ r.dotBorder }};flex:none;display:flex;align-items:center;justify-content:center">
+                  <div style="width:8px;height:8px;border-radius:50%;background:{{ r.dotFill }}"></div>
+                </div>
+                <div style="font:500 13px 'Inter',sans-serif;color:oklch(0.28 0.012 260)">{{ r.label }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding:14px 16px;border-top:1px solid oklch(0.92 0.005 75);display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:10px;background:oklch(0.97 0.006 75)">
+              <div>
+                <div style="font:600 13px 'Inter',sans-serif">Also block this user</div>
+                <div style="font:400 11.5px 'Inter',sans-serif;color:oklch(0.55 0.01 250);margin-top:2px">They won't be able to match with you again.</div>
+              </div>
+              <div style="width:40px;height:22px;border-radius:11px;background:oklch(0.55 0.085 250);position:relative;flex:none"><div style="position:absolute;top:2px;left:20px;width:18px;height:18px;border-radius:50%;background:#fff"></div></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button style="flex:1;padding:12px;background:oklch(0.97 0.006 75);color:oklch(0.45 0.012 260);border:1px solid oklch(0.87 0.006 75);border-radius:8px;font:600 13px 'Inter',sans-serif;cursor:pointer">Cancel</button>
+              <button style="flex:2;padding:12px;background:oklch(0.52 0.06 25);color:#fff;border:none;border-radius:8px;font:700 14px 'Inter',sans-serif;cursor:pointer">Submit report</button>
+            </div>
+            <div style="text-align:center;font:400 11px 'Inter',sans-serif;color:oklch(0.65 0.01 250)">Reviewed within 24 hours · Never shared with the reported user</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    </sc-if>
+
+  </div>
+</x-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { screen: 'landing', micOn: true, camOn: true, genderPref: 'Anyone', menuOpen: false, chatOpen: false, friendsDrawer: false, blurLevel: 0, settingsDrawer: false, partnerConnecting: false, darkLanding: false };
+
+  setScreen = (id) => this.setState({ screen: id, menuOpen: false });
+  toggleMic = () => this.setState(s => ({ micOn: !s.micOn }));
+  toggleCam = () => this.setState(s => ({ camOn: !s.camOn }));
+  toggleMenu = () => this.setState(s => ({ menuOpen: !s.menuOpen }));
+  toggleChat = () => this.setState(s => ({ chatOpen: !s.chatOpen }));
+  toggleFriendsDrawer = () => this.setState(s => ({ friendsDrawer: !s.friendsDrawer, menuOpen: false }));
+  setBlur = (e) => this.setState({ blurLevel: Number(e.target.value) });
+  toggleSettings = () => this.setState(s => ({ settingsDrawer: !s.settingsDrawer, menuOpen: false }));
+  toggleDark = () => this.setState(s => ({ darkLanding: !s.darkLanding }));
+  flipAgain = () => this.setState({ screen: 'matching', chatOpen: false, menuOpen: false });
+
+  renderVals() {
+    const s = this.state.screen;
+    const blue = 'oklch(0.55 0.085 250)';
+
+    const screenDefs = [
+      ['landing', 'Landing'],
+      ['auth', 'Auth'],
+      ['onboarding', 'Preferences'],
+      ['matching', 'Matching'],
+      ['match_found', 'Match Found'],
+      ['active_call', 'Active Call'],
+      ['report', 'Report/Block'],
+    ];
+    const screens = screenDefs.map(([id, label]) => ({
+      id, label,
+      bg: s === id ? blue : '#fff',
+      color: s === id ? '#fff' : 'oklch(0.3 0.012 260)',
+      onClick: () => this.setScreen(id),
+    }));
+
+    const featureCards = [
+      { eyebrow: 'SAFE', title: 'Moderated', desc: 'Report tools keep every session respectful.' },
+      { eyebrow: 'FAST', title: 'Instant match', desc: 'No queue — connects right away.' },
+      { eyebrow: 'OPEN', title: 'No signup needed', desc: 'Jump in as a guest, upgrade anytime.' },
+    ];
+
+    const genderOptions = ['Anyone', 'Men', 'Women'].map(label => ({ label }));
+
+    const qualityOptions = [
+      { label: 'Data saver', sub: 'Low bandwidth', locked: false, border: 'oklch(0.82 0.006 75)', bg: '#fff', color: 'oklch(0.35 0.012 260)' },
+      { label: 'Standard', sub: 'Recommended', locked: false, border: 'oklch(0.55 0.085 250)', bg: 'oklch(0.93 0.02 250)', color: 'oklch(0.35 0.09 250)' },
+      { label: 'HD', sub: 'Premium only', locked: true, border: 'oklch(0.78 0.006 75)', bg: 'oklch(0.97 0.004 75)', color: 'oklch(0.55 0.01 250)' },
+    ];
+
+    const reportReasons = ['Nudity or sexual content', 'Harassment or hate speech', 'Appears underage', 'Spam or bot', 'Other'].map(label => {
+      const sel = label === 'Harassment or hate speech';
+      return { label, rowBg: sel ? 'oklch(0.93 0.02 250)' : 'transparent', dotBorder: sel ? 'oklch(0.55 0.085 250)' : 'oklch(0.75 0.006 75)', dotFill: sel ? 'oklch(0.55 0.085 250)' : 'transparent' };
+    });
+
+    const friendsList = [
+      { name: 'Alex M.', hue: '250', onlineDot: 'oklch(0.64 0.13 150)', statusColor: 'oklch(0.64 0.13 150)', statusText: 'Online' },
+      { name: 'Priya K.', hue: '150', onlineDot: 'oklch(0.6 0.01 250)', statusColor: 'oklch(0.55 0.02 250)', statusText: '2 days ago' },
+      { name: 'Jae-won L.', hue: '40', onlineDot: 'oklch(0.64 0.13 150)', statusColor: 'oklch(0.64 0.13 150)', statusText: 'Online' },
+    ];
+
+    const dl = this.state.darkLanding;
+    return {
+      screens, featureCards, genderOptions, qualityOptions, reportReasons, friendsList,
+      isLanding: s === 'landing',
+      isAuth: s === 'auth',
+      isOnboarding: s === 'onboarding',
+      isMatching: s === 'matching',
+      isMatchFound: s === 'match_found',
+      isActiveCall: s === 'active_call',
+      isReport: s === 'report',
+      settingsDrawer: this.state.settingsDrawer,
+      friendsDrawer: this.state.friendsDrawer,
+      menuOpen: this.state.menuOpen,
+      chatOpen: this.state.chatOpen,
+      partnerConnecting: this.state.partnerConnecting,
+      blurLevel: this.state.blurLevel,
+      goNextMatch: this.flipAgain,
+      goReport: () => this.setScreen('report'),
+      toggleMic: this.toggleMic,
+      toggleCam: this.toggleCam,
+      toggleMenu: this.toggleMenu,
+      toggleChat: this.toggleChat,
+      toggleFriendsDrawer: this.toggleFriendsDrawer,
+      setBlur: this.setBlur,
+      toggleSettings: this.toggleSettings,
+      toggleDark: this.toggleDark,
+      micBg: this.state.micOn ? 'oklch(0.28 0.015 250)' : 'oklch(0.52 0.06 25)',
+      camBg: this.state.camOn ? 'oklch(0.28 0.015 250)' : 'oklch(0.52 0.06 25)',
+      micLabel: this.state.micOn ? 'MIC ON' : 'MUTED',
+      camLabel: this.state.camOn ? 'CAM ON' : 'CAM OFF',
+      micMuted: !this.state.micOn,
+      camOff: !this.state.camOn,
+      blurFilter: this.state.blurLevel > 0 ? `blur(${this.state.blurLevel * 15}px)` : 'none',
+      chatBg: this.state.chatOpen ? 'oklch(0.45 0.085 250)' : 'oklch(0.28 0.015 250)',
+      darkToggleIcon: dl ? '☀️' : '🌙',
+      landingBg: dl ? 'oklch(0.12 0.02 250)' : 'oklch(0.955 0.006 75)',
+      landingText: dl ? '#fff' : 'oklch(0.22 0.012 260)',
+      landingSubText: dl ? 'oklch(0.65 0.02 250)' : 'oklch(0.45 0.012 260)',
+      landingCard: dl ? 'oklch(0.18 0.02 250)' : '#fff',
+      landingBorder: dl ? 'oklch(0.28 0.02 250)' : 'oklch(0.87 0.006 75)',
+      landingNavBg: dl ? 'oklch(0.14 0.02 250)' : '#fff',
+    };
+  }
+}
+</script>
+</body>
+</html>

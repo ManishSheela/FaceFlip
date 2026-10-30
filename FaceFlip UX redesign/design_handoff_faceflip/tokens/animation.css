@@ -1,0 +1,52 @@
+:root {
+  /* ── Durations ── */
+  --duration-fast:    150ms;
+  --duration-normal:  250ms;
+  --duration-slow:    400ms;
+  --duration-xslow:   800ms;
+
+  /* ── Easings ── */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-linear: linear;
+
+  /* ── Animation shorthands ── */
+  --anim-pulse:      ff-pulse 2s ease-out infinite;
+  --anim-spin:       ff-spin 0.85s linear infinite;
+  --anim-glow:       ff-glow 5s ease-in-out infinite;
+  --anim-grid-drift: ff-grid-drift 8s linear infinite;
+}
+
+@keyframes ff-pulse {
+  0%   { transform: scale(0.7); opacity: 0.8; }
+  100% { transform: scale(2);   opacity: 0; }
+}
+
+@keyframes ff-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ff-orbit1 {
+  0%   { transform: rotate(0deg)   translateX(220px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(220px) rotate(-360deg); }
+}
+
+@keyframes ff-orbit2 {
+  0%   { transform: rotate(120deg) translateX(310px) rotate(-120deg); }
+  100% { transform: rotate(480deg) translateX(310px) rotate(-480deg); }
+}
+
+@keyframes ff-orbit3 {
+  0%   { transform: rotate(240deg) translateX(170px) rotate(-240deg); }
+  100% { transform: rotate(600deg) translateX(170px) rotate(-600deg); }
+}
+
+@keyframes ff-glow {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 0.85; }
+}
+
+@keyframes ff-grid-drift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 40px 40px; }
+}

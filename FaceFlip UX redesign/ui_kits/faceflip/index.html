@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FaceFlip Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../styles.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);font-family:var(--font-body);color:var(--color-text)}
+a{color:var(--color-blue)}a:hover{text-decoration:underline}
+
+.shell{display:flex;min-height:100vh}
+
+/* sidebar */
+.sidebar{width:220px;flex:none;background:var(--color-surface);border-right:1px solid var(--color-border);padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:0}
+.sidebar-logo{padding:0 20px 20px;font:var(--weight-black) 17px var(--font-headline);letter-spacing:var(--tracking-tight);border-bottom:1px solid var(--color-border);margin-bottom:16px}
+.sidebar-group{padding:0 14px 6px}
+.sidebar-label{font:var(--weight-medium) var(--text-mono-xs) var(--font-mono);letter-spacing:var(--tracking-widest);color:var(--color-text-faint);text-transform:uppercase;padding:8px 6px 4px}
+.sidebar-link{display:block;padding:6px 8px;border-radius:var(--radius-sm);font:var(--weight-medium) var(--text-sm) var(--font-body);color:var(--color-text-sub);text-decoration:none;cursor:pointer}
+.sidebar-link:hover{background:var(--color-bg);color:var(--color-text)}
+.sidebar-link.active{background:var(--color-blue-tint);color:var(--color-blue);font-weight:var(--weight-semi)}
+
+/* main */
+.main{flex:1;padding:48px 56px;max-width:1040px}
+.page-title{font:var(--weight-black) var(--text-h1)/1.1 var(--font-headline);letter-spacing:var(--tracking-tight);margin:0 0 8px}
+.page-sub{font:var(--weight-normal) var(--text-lg)/var(--leading-relaxed) var(--font-body);color:var(--color-text-sub);margin:0 0 40px}
+.section{margin-bottom:52px}
+.section-title{font:var(--weight-bold) var(--text-h3)/1.2 var(--font-headline);margin:0 0 6px}
+.section-desc{font:var(--weight-normal) var(--text-sm)/var(--leading-relaxed) var(--font-body);color:var(--color-text-sub);margin:0 0 20px}
+
+/* specimen blocks */
+.spec-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.spec-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:20px 22px;box-shadow:var(--shadow-card)}
+.spec-dark{background:var(--color-navy-darkest);border-color:var(--color-navy-border)}
+.swatch{border-radius:var(--radius-md);flex:none}
+.token{font:var(--weight-medium) var(--text-mono-xs) var(--font-mono);color:var(--color-text-faint);margin-top:5px}
+.token b{color:var(--color-text);font-weight:var(--weight-semi)}
+
+/* component demos */
+.demo-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* tag */
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:var(--radius-full);font:var(--weight-medium) var(--text-mono-xs) var(--font-mono);letter-spacing:var(--tracking-wide);background:var(--color-blue-tint);color:var(--color-blue)}
+
+/* animations */
+@keyframes ff-pulse{0%{transform:scale(0.7);opacity:0.8}100%{transform:scale(2);opacity:0}}
+@keyframes ff-spin{to{transform:rotate(360deg)}}
+@keyframes ff-orbit1{0%{transform:rotate(0deg) translateX(180px) rotate(0deg)}100%{transform:rotate(360deg) translateX(180px) rotate(-360deg)}}
+@keyframes ff-orbit2{0%{transform:rotate(120deg) translateX(260px) rotate(-120deg)}100%{transform:rotate(480deg) translateX(260px) rotate(-480deg)}}
+@keyframes ff-glow{0%,100%{opacity:0.55}50%{opacity:0.85}}
+@keyframes ff-grid-drift{0%{background-position:0 0}100%{background-position:40px 40px}}
+
+/* radii demo */
+.r-demo{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.r-box{display:flex;flex-direction:column;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">FaceFlip DS</div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">Foundations</div>
+      <a class="sidebar-link active" href="#colors">Colors</a>
+      <a class="sidebar-link" href="#type">Typography</a>
+      <a class="sidebar-link" href="#spacing">Spacing &amp; Radii</a>
+      <a class="sidebar-link" href="#motion">Motion</a>
+      <a class="sidebar-link" href="#brand">Brand texture</a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">Core Components</div>
+      <a class="sidebar-link" href="#button">Button</a>
+      <a class="sidebar-link" href="#badge">Badge</a>
+      <a class="sidebar-link" href="#toggle">Toggle</a>
+      <a class="sidebar-link" href="#empty">EmptyState</a>
+      <a class="sidebar-link" href="#premium">PremiumGate</a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">Call Components</div>
+      <a class="sidebar-link" href="#videotile">VideoTile</a>
+      <a class="sidebar-link" href="#control">ControlButton</a>
+      <a class="sidebar-link" href="#matchcard">MatchCard</a>
+      <a class="sidebar-link" href="#dock">ControlDock</a>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-label">App Shell</div>
+      <a class="sidebar-link" href="../FaceFlip UX Redesign.dc.html">↗ Full prototype</a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="tag">v1.0</div>
+    <h1 class="page-title" style="margin-top:12px">FaceFlip Design System</h1>
+    <p class="page-sub">Design tokens, component specs, and usage guidelines extracted from the FaceFlip hi-fi prototype. Two-mode palette: warm light shell for onboarding, deep navy for live sessions.</p>
+
+    <!-- COLORS -->
+    <div class="section" id="colors">
+      <div class="section-title">Colors</div>
+      <p class="section-desc">All accents share chroma ≈ 0.10 and lightness ≈ 0.60 — only hue varies. Oklch ensures perceptual uniformity across the entire palette.</p>
+
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <!-- Primary -->
+        <div>
+          <div style="font:var(--weight-semi) var(--text-xs) var(--font-mono);letter-spacing:var(--tracking-wide);color:var(--color-text-faint);margin-bottom:10px">PRIMARY</div>
+          <div class="spec-row">
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-blue)"></div><div class="token"><b>--color-blue</b></div><div class="token">CTAs · active states</div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-blue-dark)"></div><div class="token"><b>--color-blue-dark</b></div><div class="token">hover state</div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-blue-tint);border:1px solid var(--color-border)"></div><div class="token"><b>--color-blue-tint</b></div><div class="token">selected chip bg</div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-blue-glow)"></div><div class="token"><b>--color-blue-glow</b></div><div class="token">animated glow</div></div>
+          </div>
+        </div>
+
+        <!-- Semantic -->
+        <div>
+          <div style="font:var(--weight-semi) var(--text-xs) var(--font-mono);letter-spacing:var(--tracking-wide);color:var(--color-text-faint);margin-bottom:10px">SEMANTIC</div>
+          <div class="spec-row">
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-green)"></div><div class="token"><b>--color-green</b></div><div class="token">online · add friend</div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-green-tint);border:1px solid var(--color-border)"></div><div class="token"><b>--color-green-tint</b></div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-amber)"></div><div class="token"><b>--color-amber</b></div><div class="token">premium · warn</div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-amber-tint);border:1px solid var(--color-border)"></div><div class="token"><b>--color-amber-tint</b></div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-red)"></div><div class="token"><b>--color-red</b></div><div class="token">end call · muted</div></div>
+            <div class="r-box"><div class="swatch" style="width:80px;height:56px;background:var(--color-red-strong)"></div><div class="token"><b>--color-red-strong</b></div><div class="token">report · danger</div></div>
+          </div>
+        </div>
+
+        <!-- Neutrals light -->
+        <div>
+          <div style="font:var(--weight-semi) var(--text-xs) var(--font-mono);letter-spacing:var(--tracking-wide);color:var(--color-text-faint);margin-bottom:10px">LIGHT SHELL</div>
+          <div class="spec-row">
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-bg);border:1px solid var(--color-border)"></div><div class="token">bg</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-surface);border:1px solid var(--color-border)"></div><div class="token">surface</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-border)"></div><div class="token">border</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-text-faint)"></div><div class="token">text-faint</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-text-sub)"></div><div class="token">text-sub</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-text)"></div><div class="token">text</div></div>
+          </div>
+        </div>
+
+        <!-- Neutrals dark -->
+        <div>
+          <div style="font:var(--weight-semi) var(--text-xs) var(--font-mono);letter-spacing:var(--tracking-wide);color:var(--color-text-faint);margin-bottom:10px">DARK SHELL (call / matching)</div>
+          <div class="spec-row">
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-navy-darkest)"></div><div class="token">darkest</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-navy-deep)"></div><div class="token">deep</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-navy)"></div><div class="token">navy</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-navy-surface)"></div><div class="token">surface</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-navy-border)"></div><div class="token">border</div></div>
+            <div class="r-box"><div class="swatch" style="width:68px;height:44px;background:var(--color-navy-text-sub)"></div><div class="token">text-sub</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TYPOGRAPHY -->
+    <div class="section" id="type">
+      <div class="section-title">Typography</div>
+      <p class="section-desc">Three families, each with a distinct role — never mix roles.</p>
+      <div class="spec-card" style="display:flex;flex-direction:column;gap:14px">
+        <div style="font:var(--weight-black) 44px/1.05 var(--font-headline);letter-spacing:var(--tracking-hero)">Every flip, a new face.</div>
+        <div style="font:var(--weight-bold) var(--text-h3)/1.2 var(--font-headline)">Match Found — Archivo 700 / h3</div>
+        <div style="font:var(--weight-bold) var(--text-base)/1.5 var(--font-body)">Spontaneous video calls — Inter 700 / base</div>
+        <div style="font:var(--weight-normal) var(--text-sm)/var(--leading-relaxed) var(--font-body);color:var(--color-text-sub)">Guest sessions don't save history or unlock filters. Sign up anytime — your session keeps going. — Inter 400 / sm sub</div>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--color-border)">
+          <div style="font:var(--weight-medium) var(--text-mono-sm)/1 var(--font-mono);letter-spacing:var(--tracking-widest);color:var(--color-blue);text-transform:uppercase">VIDEO CHAT, REIMAGINED</div>
+          <div style="font:var(--weight-medium) var(--text-mono-sm)/1 var(--font-mono);letter-spacing:var(--tracking-wide);color:var(--color-text-faint)">MIC ON · 04:12 · 18,204 ONLINE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPACING -->
+    <div class="section" id="spacing">
+      <div class="section-title">Spacing &amp; Border Radii</div>
+      <p class="section-desc">4 px base unit. Radii map to specific component classes — don't mix them arbitrarily.</p>
+      <div class="r-demo">
+        <div class="r-box"><div style="width:48px;height:48px;border-radius:var(--radius-sm);background:var(--color-blue)"></div><div class="token">sm 6px<br>chips</div></div>
+        <div class="r-box"><div style="width:48px;height:48px;border-radius:var(--radius-md);background:var(--color-blue)"></div><div class="token">md 10px<br>cards</div></div>
+        <div class="r-box"><div style="width:48px;height:48px;border-radius:var(--radius-lg);background:var(--color-blue)"></div><div class="token">lg 14px<br>modals</div></div>
+        <div class="r-box"><div style="width:48px;height:48px;border-radius:var(--radius-xl);background:var(--color-blue)"></div><div class="token">xl 24px<br>quality btns</div></div>
+        <div class="r-box"><div style="width:80px;height:36px;border-radius:var(--radius-pill);background:var(--color-blue)"></div><div class="token">pill 40px<br>hero CTA</div></div>
+        <div class="r-box"><div style="width:48px;height:48px;border-radius:var(--radius-full);background:var(--color-blue)"></div><div class="token">full<br>avatars · dock</div></div>
+        <div class="r-box"><div style="width:80px;height:52px;border-radius:var(--radius-md);background:var(--color-surface);box-shadow:var(--shadow-card);border:1px solid var(--color-border)"></div><div class="token">shadow-card</div></div>
+        <div class="r-box"><div style="width:80px;height:52px;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-modal)"></div><div class="token">shadow-modal</div></div>
+      </div>
+    </div>
+
+    <!-- MOTION -->
+    <div class="section" id="motion">
+      <div class="section-title">Motion</div>
+      <p class="section-desc">All animations use CSS keyframes from <code>tokens/animation.css</code>. Duration tokens gate all transitions.</p>
+      <div class="spec-card spec-dark" style="display:flex;gap:32px;align-items:center;flex-wrap:wrap;padding:28px">
+        <div style="position:relative;width:80px;height:80px;display:flex;align-items:center;justify-content:center">
+          <div style="position:absolute;inset:0;border-radius:50%;border:2px solid var(--color-blue);animation:ff-pulse 2s ease-out infinite"></div>
+          <div style="position:absolute;inset:0;border-radius:50%;border:2px solid var(--color-blue);animation:ff-pulse 2s ease-out infinite 0.75s"></div>
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--color-navy-surface)"></div>
+          <div style="position:absolute;bottom:-22px;font:500 10px var(--font-mono);color:var(--color-navy-text-sub);white-space:nowrap">ff-pulse · radar</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="width:40px;height:40px;border-radius:50%;border:3px solid var(--color-navy-border);border-top-color:var(--color-blue);animation:ff-spin 0.85s linear infinite"></div>
+          <div style="font:500 10px var(--font-mono);color:var(--color-navy-text-sub)">ff-spin</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font:var(--weight-semi) var(--text-mono-xs) var(--font-mono);color:var(--color-blue);letter-spacing:var(--tracking-wide)">DURATION TOKENS</div>
+          <div style="font:var(--weight-normal) var(--text-mono-xs) var(--font-mono);color:var(--color-navy-text-sub);line-height:1.8">
+            --duration-fast &nbsp;&nbsp; 150ms &nbsp; hover, press<br>
+            --duration-normal &nbsp; 250ms &nbsp; state transitions<br>
+            --duration-slow &nbsp;&nbsp; 400ms &nbsp; panel open/close<br>
+            --ease-out &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; cubic-bezier(0.16,1,0.3,1)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BRAND TEXTURE -->
+    <div class="section" id="brand">
+      <div class="section-title">Brand Texture</div>
+      <p class="section-desc">Every light screen carries three animated layers stacked in this order. Never use on dark (call) screens.</p>
+      <div style="position:relative;height:180px;border-radius:var(--radius-lg);overflow:hidden;background:var(--color-bg)">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,oklch(0.72 0.015 250 / 0.38) 40px);animation:ff-grid-drift 8s linear infinite"></div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse 500px 300px at 50% 50%,oklch(0.82 0.12 250 / 0.65) 0%,transparent 68%);animation:ff-glow 5s ease-in-out infinite"></div>
+        <div style="position:absolute;top:50%;left:50%;width:0;height:0">
+          <div style="position:absolute;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,oklch(0.72 0.12 250 / 0.5) 0%,transparent 70%);animation:ff-orbit1 14s linear infinite;transform-origin:0 0"></div>
+          <div style="position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,oklch(0.68 0.1 200 / 0.38) 0%,transparent 70%);animation:ff-orbit2 20s linear infinite;transform-origin:0 0"></div>
+        </div>
+        <div style="position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+          <div style="font:var(--weight-black) 32px/1 var(--font-headline);letter-spacing:var(--tracking-hero)">Every flip, a new face.</div>
+          <div style="font:var(--weight-medium) var(--text-mono-xs) var(--font-mono);letter-spacing:var(--tracking-widest);color:var(--color-blue)">VIDEO CHAT, REIMAGINED</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <div class="spec-card" style="flex:1;min-width:180px;padding:14px 16px"><div style="font:var(--weight-semi) var(--text-xs) var(--font-mono);color:var(--color-blue);margin-bottom:4px">Layer 1 — Grid</div><div style="font:var(--weight-normal) var(--text-xs) var(--font-body);color:var(--color-text-sub)">repeating-linear-gradient, 40px cell, 38% opacity, drifts via ff-grid-drift.</div></div>
+        <div class="spec-card" style="flex:1;min-width:180px;padding:14px 16px"><div style="font:var(--weight-semi) var(--text-xs) var(--font-mono);color:var(--color-blue);margin-bottom:4px">Layer 2 — Glow</div><div style="font:var(--weight-normal) var(--text-xs) var(--font-body);color:var(--color-text-sub)">Radial gradient, 65% opacity, breathes via ff-glow 5s.</div></div>
+        <div class="spec-card" style="flex:1;min-width:180px;padding:14px 16px"><div style="font:var(--weight-semi) var(--text-xs) var(--font-mono);color:var(--color-blue);margin-bottom:4px">Layer 3 — Blobs</div><div style="font:var(--weight-normal) var(--text-xs) var(--font-body);color:var(--color-text-sub)">2–3 radial-gradient circles orbiting the centre via ff-orbit1/2.</div></div>
+      </div>
+    </div>
+
+    <!-- BUTTON -->
+    <div class="section" id="button">
+      <div class="section-title">Button</div>
+      <p class="section-desc">Five variants × three sizes. <code>size="lg"</code> uses pill radius — reserved for the hero CTA on Ready screen.</p>
+      <div class="spec-card" style="display:flex;flex-direction:column;gap:16px">
+        <div class="demo-row">
+          <button style="padding:18px 48px;background:var(--color-blue);color:#fff;border:none;border-radius:var(--radius-pill);font:var(--weight-bold) 16px var(--font-body);cursor:pointer;box-shadow:var(--shadow-glow);letter-spacing:0.01em">Let's flip → <span style="font:var(--weight-medium) var(--text-mono-xs) var(--font-mono);opacity:0.7;margin-left:6px">lg · primary</span></button>
+        </div>
+        <div class="demo-row">
+          <button style="padding:13px 28px;background:var(--color-blue);color:#fff;border:none;border-radius:var(--radius-md);font:var(--weight-bold) 14px var(--font-body);cursor:pointer">Continue</button>
+          <button style="padding:13px 28px;background:#fff;color:var(--color-text);border:1.5px solid var(--color-border);border-radius:var(--radius-md);font:var(--weight-semi) 14px var(--font-body);cursor:pointer">Sign up with email</button>
+          <button style="padding:13px 28px;background:transparent;color:var(--color-text-sub);border:1px solid var(--color-border);border-radius:var(--radius-md);font:var(--weight-semi) 14px var(--font-body);cursor:pointer">Cancel</button>
+          <button style="padding:13px 28px;background:var(--color-red-strong);color:#fff;border:none;border-radius:var(--radius-md);font:var(--weight-bold) 14px var(--font-body);cursor:pointer">Submit report</button>
+        </div>
+        <div class="demo-row" style="background:var(--color-navy-deep);padding:14px;border-radius:var(--radius-md)">
+          <button style="padding:8px 16px;background:var(--color-navy-surface);color:#fff;border:1px solid var(--color-navy-border);border-radius:var(--radius-xl);font:var(--weight-semi) 12px var(--font-body);cursor:pointer">Cancel</button>
+          <button style="padding:8px 16px;background:var(--color-blue);color:#fff;border:none;border-radius:var(--radius-xl);font:var(--weight-semi) 12px var(--font-body);cursor:pointer">Keep Waiting</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BADGE -->
+    <div class="section" id="badge">
+      <div class="section-title">Badge</div>
+      <p class="section-desc">Inline status or category label. <code>variant="mono"</code> uses IBM Plex Mono — for status chips only.</p>
+      <div class="spec-card">
+        <div class="demo-row">
+          <div style="padding:5px 12px;border-radius:var(--radius-full);font:var(--weight-semi) 12px var(--font-body);background:var(--color-blue-tint);color:oklch(0.35 0.09 250);border:1px solid var(--color-blue)">Travel · active</div>
+          <div style="padding:5px 12px;border-radius:var(--radius-full);font:var(--weight-semi) 12px var(--font-body);background:#fff;color:var(--color-text-sub);border:1px solid var(--color-border)">Music · neutral</div>
+          <div style="padding:5px 12px;border-radius:var(--radius-full);font:var(--weight-semi) 12px var(--font-body);background:var(--color-amber-tint);color:oklch(0.40 0.12 80);border:1px solid var(--color-amber)">Premium only</div>
+          <div style="padding:5px 12px;border-radius:var(--radius-full);font:var(--weight-semi) 12px var(--font-body);background:var(--color-green-tint);color:oklch(0.38 0.10 150);border:1px solid var(--color-green)">Connected</div>
+          <div style="padding:5px 12px;border-radius:var(--radius-full);font:var(--weight-semi) 12px var(--font-body);background:var(--color-red-tint);color:oklch(0.45 0.13 25);border:1px solid var(--color-red)">Disconnected</div>
+          <div style="padding:5px 12px;border-radius:var(--radius-full);font:var(--weight-medium) var(--text-mono-xs) var(--font-mono);letter-spacing:var(--tracking-wide);background:var(--color-bg);color:var(--color-text-faint);border:1px solid var(--color-border)">MIC ON</div>
+        </div>
+        <div class="demo-row" style="margin-top:12px;background:var(--color-navy-deep);padding:12px;border-radius:var(--radius-md)">
+          <div style="padding:7px 14px;border-radius:16px;background:var(--color-navy-surface);color:var(--color-navy-text);font:var(--weight-semi) 12px var(--font-body)">Germany</div>
+          <div style="padding:7px 14px;border-radius:16px;background:var(--color-navy-surface);color:var(--color-navy-text);font:var(--weight-semi) 12px var(--font-body)">Travel · Music</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOGGLE -->
+    <div class="section" id="toggle">
+      <div class="section-title">Toggle</div>
+      <p class="section-desc">Sliding on/off switch. Used for camera preference, block-user toggle. Always pair with a descriptive label.</p>
+      <div class="spec-card">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;max-width:400px;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:16px 18px">
+            <div>
+              <div style="font:var(--weight-semi) 14px var(--font-body)">Start with camera on</div>
+              <div style="font:var(--weight-normal) 12px var(--font-body);color:var(--color-text-sub);margin-top:2px">You'll confirm access right before your first call.</div>
+            </div>
+            <div style="width:44px;height:24px;border-radius:12px;background:var(--color-blue);position:relative;flex:none"><div style="position:absolute;top:2px;left:22px;width:20px;height:20px;border-radius:50%;background:#fff"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;max-width:400px;border:1px solid var(--color-border);border-radius:var(--radius-md);padding:16px 18px">
+            <div style="font:var(--weight-semi) 14px var(--font-body)">Also block this user</div>
+            <div style="width:44px;height:24px;border-radius:12px;background:var(--color-border);position:relative;flex:none"><div style="position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPTY STATE -->
+    <div class="section" id="empty">
+      <div class="section-title">EmptyState</div>
+      <p class="section-desc">One component, five error variants. The icon is a CSS-only geometric shape. Always provide a primary CTA; secondary is optional.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div class="spec-card spec-dark" style="flex:1;min-width:240px;display:flex;align-items:center;justify-content:center;padding:28px 20px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:260px">
+            <div style="width:48px;height:48px;border-radius:50%;border:2.5px solid var(--color-navy-border);position:relative"><div style="position:absolute;top:22px;left:4px;width:40px;height:2.5px;background:var(--color-navy-border);transform:rotate(-42deg)"></div></div>
+            <div style="font:var(--weight-black) 18px/1.2 var(--font-headline);color:#fff">You're early — or they're all late.</div>
+            <div style="font:400 13px/1.55 var(--font-body);color:var(--color-navy-text-sub)">No one's around right now. Try again in a second.</div>
+            <button style="margin-top:4px;padding:10px 22px;border-radius:22px;background:var(--color-blue);border:none;color:#fff;font:var(--weight-bold) 13px var(--font-body);cursor:pointer">Try Again</button>
+          </div>
+        </div>
+        <div class="spec-card spec-dark" style="flex:1;min-width:240px;display:flex;align-items:center;justify-content:center;padding:28px 20px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:260px">
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start"><div style="width:32px;height:3px;border-radius:2px;background:var(--color-red)"></div><div style="width:32px;height:3px;border-radius:2px;background:var(--color-red);transform:translateX(5px)"></div></div>
+            <div style="font:var(--weight-black) 18px/1.2 var(--font-headline);color:#fff">They flipped away.</div>
+            <div style="font:400 13px/1.55 var(--font-body);color:var(--color-navy-text-sub)">Happens all the time. Ready for the next one?</div>
+            <button style="margin-top:4px;padding:10px 22px;border-radius:22px;background:var(--color-blue);border:none;color:#fff;font:var(--weight-bold) 13px var(--font-body);cursor:pointer">Flip Again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREMIUM GATE -->
+    <div class="section" id="premium">
+      <div class="section-title">PremiumGate</div>
+      <p class="section-desc">Amber lock overlay wrapping any gated feature. Dims children, surfaces upgrade prompt. Used on gender filter and HD quality.</p>
+      <div class="spec-card" style="max-width:500px">
+        <div style="font:var(--weight-bold) 13px var(--font-body);margin-bottom:10px">Match with</div>
+        <div style="position:relative">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;opacity:0.42;pointer-events:none">
+            <div style="padding:9px 16px;border-radius:20px;font:var(--weight-semi) 13px var(--font-body);border:1px solid var(--color-border);background:#fff">Anyone</div>
+            <div style="padding:9px 16px;border-radius:20px;font:var(--weight-semi) 13px var(--font-body);border:1px solid var(--color-border);background:#fff">Men</div>
+            <div style="padding:9px 16px;border-radius:20px;font:var(--weight-semi) 13px var(--font-body);border:1px solid var(--color-border);background:#fff">Women</div>
+            <div style="padding:9px 16px;border-radius:20px;font:var(--weight-semi) 13px var(--font-body);border:1px solid var(--color-border);background:#fff">Non-binary</div>
+          </div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end">
+            <div style="display:flex;align-items:center;gap:7px;background:var(--color-amber-tint);border:1px solid var(--color-amber);border-radius:20px;padding:7px 14px">
+              <div style="position:relative;width:12px;height:14px;border-radius:3px;border:2px solid oklch(0.58 0.13 80)"><div style="position:absolute;top:-5px;left:1px;width:8px;height:7px;border-radius:50%;border:2px solid oklch(0.58 0.13 80)"></div></div>
+              <div style="font:var(--weight-bold) 11.5px var(--font-body);color:oklch(0.40 0.12 80)">Premium only</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;padding:12px 14px;background:var(--color-amber-tint);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div style="font:400 12.5px var(--font-body);color:oklch(0.40 0.08 75)">Guests always match with everyone.</div>
+          <button style="font:var(--weight-bold) 12px var(--font-body);padding:7px 14px;border-radius:14px;background:var(--color-amber);border:none;color:#fff;cursor:pointer;white-space:nowrap">Unlock with Premium</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIDEO TILE -->
+    <div class="section" id="videotile">
+      <div class="section-title">VideoTile</div>
+      <p class="section-desc">Full-bleed partner feed or 150×104 PiP. Viewfinder corners are the brand signature — always shown on the full tile, never on PiP.</p>
+      <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <div style="position:relative;width:320px;height:180px;background:var(--color-navy-darkest);border-radius:var(--radius-md);overflow:hidden">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,oklch(0.15 0.018 250) 0 14px,oklch(0.125 0.018 250) 14px 28px);display:flex;align-items:center;justify-content:center"><div style="font:500 10px var(--font-mono);color:oklch(0.42 0.02 250);letter-spacing:0.06em">PARTNER VIDEO FEED</div></div>
+          <div style="position:absolute;top:10px;left:10px;width:22px;height:22px;border-top:2px solid rgba(255,255,255,0.35);border-left:2px solid rgba(255,255,255,0.35)"></div>
+          <div style="position:absolute;top:10px;right:10px;width:22px;height:22px;border-top:2px solid rgba(255,255,255,0.35);border-right:2px solid rgba(255,255,255,0.35)"></div>
+          <div style="position:absolute;bottom:10px;left:10px;width:22px;height:22px;border-bottom:2px solid rgba(255,255,255,0.35);border-left:2px solid rgba(255,255,255,0.35)"></div>
+          <div style="position:absolute;bottom:10px;right:10px;width:22px;height:22px;border-bottom:2px solid rgba(255,255,255,0.35);border-right:2px solid rgba(255,255,255,0.35)"></div>
+          <div style="position:absolute;top:10px;left:10px;width:6px;height:6px;border-radius:50%;background:var(--color-green)"></div>
+        </div>
+        <div style="position:relative;width:150px;height:104px;background:var(--color-navy-surface);border-radius:var(--radius-md);border:1px solid var(--color-navy-border);display:flex;align-items:center;justify-content:center">
+          <div style="font:600 9px var(--font-mono);color:var(--color-navy-text-sub)">YOU</div>
+          <div style="position:absolute;top:8px;left:8px;width:6px;height:6px;border-radius:50%;background:var(--color-green)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROL BUTTON -->
+    <div class="section" id="control">
+      <div class="section-title">ControlButton</div>
+      <p class="section-desc">Circular dock button with optional mono label. Always group in a frosted pill container.</p>
+      <div style="background:var(--color-navy-darkest);border-radius:var(--radius-lg);padding:24px">
+        <div style="display:inline-flex;align-items:flex-end;gap:12px;background:rgba(0,0,0,0.42);backdrop-filter:blur(10px);padding:14px 22px 10px;border-radius:40px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--color-navy-surface);display:flex;align-items:center;justify-content:center"><div style="width:11px;height:17px;border-radius:5px;border:2px solid #fff"></div></div>
+            <div style="font:500 9px var(--font-mono);color:oklch(0.7 0.01 250);letter-spacing:0.04em">MIC ON</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--color-red);display:flex;align-items:center;justify-content:center;position:relative"><div style="width:17px;height:12px;border-radius:3px;border:2px solid #fff"></div><div style="position:absolute;width:2px;height:32px;background:#fff;border-radius:1px;transform:rotate(45deg);opacity:0.9"></div></div>
+            <div style="font:500 9px var(--font-mono);color:oklch(0.7 0.01 250);letter-spacing:0.04em">CAM OFF</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="width:68px;height:68px;border-radius:50%;background:var(--color-blue);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px oklch(0.55 0.085 250 / 0.25)"><div style="font:var(--weight-bold) 11px var(--font-body);color:#fff;text-align:center;line-height:1.3">Flip<br>again</div></div>
+            <div style="font:500 9px var(--font-mono);color:var(--color-blue);letter-spacing:0.04em">NEXT</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--color-navy-surface);display:flex;align-items:center;justify-content:center"><div style="font:var(--weight-bold) 10px var(--font-body);color:oklch(0.72 0.12 150)">+</div></div>
+            <div style="font:500 9px var(--font-mono);color:oklch(0.7 0.01 250);letter-spacing:0.04em">ADD</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--color-navy-surface);display:flex;align-items:center;justify-content:center"><div style="font:600 9px var(--font-body);color:oklch(0.82 0.03 250)">Flag</div></div>
+            <div style="font:500 9px var(--font-mono);color:oklch(0.7 0.01 250);letter-spacing:0.04em">REPORT</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="width:48px;height:48px;border-radius:50%;background:var(--color-red);display:flex;align-items:center;justify-content:center"><div style="font:var(--weight-bold) 10px var(--font-body);color:#fff">End</div></div>
+            <div style="font:500 9px var(--font-mono);color:oklch(0.7 0.01 250);letter-spacing:0.04em">END</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATCH CARD -->
+    <div class="section" id="matchcard">
+      <div class="section-title">MatchCard</div>
+      <p class="section-desc">Partner metadata chip shown top-left of active call. Supports dark (call) and light (match-found) modes.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="background:var(--color-navy-deep);padding:16px;border-radius:var(--radius-md);display:flex;gap:12px;flex-direction:column">
+          <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,0.32);backdrop-filter:blur(6px);padding:7px 14px 7px 8px;border-radius:20px">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--color-navy-surface)"></div>
+            <div style="font:var(--weight-semi) 12.5px var(--font-body);color:#fff">Alex, 24 · Germany</div>
+            <div style="font:500 10.5px var(--font-body);color:oklch(0.82 0.06 150);background:oklch(0.3 0.06 150 / 0.55);padding:3px 8px;border-radius:10px">Travel</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROL DOCK -->
+    <div class="section" id="dock">
+      <div class="section-title">ControlDock — composite</div>
+      <p class="section-desc">Full call UI assembly: partner feed, PiP, partner chip, timer, control dock. This is the primary call screen composition.</p>
+      <div style="position:relative;width:100%;height:320px;background:var(--color-navy-darkest);border-radius:var(--radius-lg);overflow:hidden">
+        <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,oklch(0.15 0.018 250) 0 18px,oklch(0.125 0.018 250) 18px 36px);display:flex;align-items:center;justify-content:center"><div style="font:500 11px var(--font-mono);color:oklch(0.42 0.02 250);letter-spacing:0.06em">PARTNER VIDEO FEED</div></div>
+        <div style="position:absolute;top:16px;left:16px;width:22px;height:22px;border-top:2px solid rgba(255,255,255,0.35);border-left:2px solid rgba(255,255,255,0.35)"></div>
+        <div style="position:absolute;top:16px;right:16px;width:22px;height:22px;border-top:2px solid rgba(255,255,255,0.35);border-right:2px solid rgba(255,255,255,0.35)"></div>
+        <div style="position:absolute;bottom:96px;left:16px;width:22px;height:22px;border-bottom:2px solid rgba(255,255,255,0.35);border-left:2px solid rgba(255,255,255,0.35)"></div>
+        <div style="position:absolute;bottom:96px;right:16px;width:22px;height:22px;border-bottom:2px solid rgba(255,255,255,0.35);border-right:2px solid rgba(255,255,255,0.35)"></div>
+        <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);font:600 13px var(--font-mono);color:#fff;background:rgba(0,0,0,0.28);padding:6px 14px;border-radius:16px">04:12</div>
+        <div style="position:absolute;top:16px;left:52px;display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,0.32);padding:7px 14px 7px 8px;border-radius:20px">
+          <div style="width:24px;height:24px;border-radius:50%;background:var(--color-navy-surface)"></div>
+          <div style="font:var(--weight-semi) 12.5px var(--font-body);color:#fff">Alex, 24 · Germany</div>
+          <div style="font:500 10.5px var(--font-body);color:oklch(0.82 0.06 150);background:oklch(0.3 0.06 150 / 0.55);padding:3px 8px;border-radius:10px">Travel</div>
+        </div>
+        <div style="position:absolute;bottom:96px;right:16px;width:150px;height:88px;border-radius:10px;background:var(--color-navy-surface);border:1px solid var(--color-navy-border);display:flex;align-items:center;justify-content:center"><div style="font:600 9px var(--font-mono);color:var(--color-navy-text-sub)">YOU</div><div style="position:absolute;top:7px;left:7px;width:6px;height:6px;border-radius:50%;background:var(--color-green)"></div></div>
+        <div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:10px;background:rgba(0,0,0,0.44);backdrop-filter:blur(10px);padding:12px 20px 10px;border-radius:40px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:44px;height:44px;border-radius:50%;background:var(--color-navy-surface);display:flex;align-items:center;justify-content:center"><div style="width:11px;height:17px;border-radius:5px;border:2px solid #fff"></div></div><div style="font:500 8px var(--font-mono);color:oklch(0.7 0.01 250)">MIC ON</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:44px;height:44px;border-radius:50%;background:var(--color-navy-surface);display:flex;align-items:center;justify-content:center"><div style="width:17px;height:12px;border-radius:3px;border:2px solid #fff"></div></div><div style="font:500 8px var(--font-mono);color:oklch(0.7 0.01 250)">CAM ON</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:64px;height:64px;border-radius:50%;background:var(--color-blue);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px oklch(0.55 0.085 250 / 0.25)"><div style="font:var(--weight-bold) 10px var(--font-body);color:#fff;text-align:center;line-height:1.3">Flip<br>again</div></div><div style="font:500 8px var(--font-mono);color:var(--color-blue)">NEXT</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:44px;height:44px;border-radius:50%;background:var(--color-navy-surface);display:flex;align-items:center;justify-content:center"><div style="font:600 9px var(--font-body);color:oklch(0.72 0.12 150)">+</div></div><div style="font:500 8px var(--font-mono);color:oklch(0.7 0.01 250)">ADD</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:44px;height:44px;border-radius:50%;background:var(--color-navy-surface);display:flex;align-items:center;justify-content:center"><div style="font:600 8px var(--font-body);color:oklch(0.82 0.03 250)">Flag</div></div><div style="font:500 8px var(--font-mono);color:oklch(0.7 0.01 250)">REPORT</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:44px;height:44px;border-radius:50%;background:var(--color-red);display:flex;align-items:center;justify-content:center"><div style="font:var(--weight-bold) 9px var(--font-body);color:#fff">End</div></div><div style="font:500 8px var(--font-mono);color:oklch(0.7 0.01 250)">END</div></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!-- @dsCard group="Components" viewport="700x200" name="Core — Button · Badge · Toggle" -->
+<link rel="stylesheet" href="../../styles.css">
+<script src="../../_ds_bundle.js"></script>
+<style>body{margin:0;padding:24px;background:var(--color-bg);font-family:var(--font-body);display:flex;flex-direction:column;gap:20px}</style>
+<div id="root"></div>
+<script type="text/babel">
+const { Button, Badge, Toggle } = window.FaceFlip;
+function Card() {
+  const [tog, setTog] = React.useState(true);
+  return (
+    <div style={{display:'flex',flexDirection:'column',gap:20}}>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+        <Button label="Let's flip →" variant="primary" size="md"/>
+        <Button label="Continue as Guest" variant="outline" size="md"/>
+        <Button label="Cancel" variant="ghost" size="sm"/>
+        <Button label="Submit report" variant="destructive" size="sm"/>
+        <Button label="Dark action" variant="dark" size="sm"/>
+        <Button label="Disabled" variant="primary" size="sm" disabled/>
+      </div>
+      <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center'}}>
+        <Badge label="Travel" variant="active"/>
+        <Badge label="Music" variant="neutral"/>
+        <Badge label="Premium only" variant="premium"/>
+        <Badge label="Connected" variant="success"/>
+        <Badge label="Disconnected" variant="error"/>
+        <Badge label="MIC ON" variant="mono"/>
+      </div>
+      <div style={{display:'flex',gap:12,alignItems:'center'}}>
+        <Toggle on={tog} onChange={() => setTog(t => !t)}/>
+        <span style={{font:'500 13px var(--font-body)',color:'var(--color-text-sub)'}}>{tog ? 'Camera on at call time' : 'Camera off'}</span>
+      </div>
+    </div>
+  );
+}
+ReactDOM.render(<Card/>, document.getElementById('root'));
+</script>
