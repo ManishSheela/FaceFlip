@@ -8,6 +8,7 @@ import {
 	useMemo,
 	useReducer,
 	useRef,
+	useState,
 	type ReactNode,
 } from "react";
 import {
@@ -96,6 +97,7 @@ function callReducer(state: CallState, action: CallAction): CallState {
 }
 
 interface CallValue extends CallState {
+	online: number;
 	localStream: MediaStream | null;
 	micOn: boolean;
 	camOn: boolean;
@@ -116,6 +118,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 	const { preferences, isPremium } = useSession();
 	const showToast = useToast();
 	const [state, dispatch] = useReducer(callReducer, INITIAL_STATE);
+	const [online, setOnline] = useState(0);
 	const roomIdRef = useRef<string | null>(null);
 	const friendRef = useRef(state.friend);
 	const searchOptions = useRef({ preferences, isPremium });
@@ -195,6 +198,11 @@ export function CallProvider({ children }: { children: ReactNode }) {
 				roomIdRef.current = roomId;
 				dispatch({ type: "matched", roomId, partner });
 				openPeer(iceServers, role === "initiator").catch(() => failRoom(roomId));
+			},
+			presence: ({ online: count }: { online: number }) => setOnline(count),
+			"match:banned": () => {
+				leaveRoom();
+				dispatch({ type: "phase", phase: "banned" });
 			},
 			"match:ended": () => {
 				leaveRoom();
@@ -309,6 +317,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 	const value = useMemo<CallValue>(
 		() => ({
 			...state,
+			online,
 			localStream: peer.localStream,
 			micOn: peer.micOn,
 			camOn: peer.camOn,
@@ -324,6 +333,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
 		}),
 		[
 			state,
+			online,
 			peer.localStream,
 			peer.micOn,
 			peer.camOn,

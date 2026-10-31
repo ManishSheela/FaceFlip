@@ -1,6 +1,10 @@
 "use client";
 
-import { COPY, IDLE_STAGE_BACKGROUND } from "@/constants";
+import { useEffect, useState } from "react";
+import { COPY, IDLE_STAGE_BACKGROUND, LONELY_SEARCH_AFTER_MS } from "@/constants";
+import { shareInvite } from "@/lib/invite";
+import { useSession } from "@/context/session-provider";
+import { useToast } from "@/context/toast-provider";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { CallPhase } from "@/types";
@@ -13,7 +17,9 @@ interface PartnerStageProps {
 	muted: boolean;
 	videoVisible: boolean;
 	chatOpen: boolean;
+	online: number;
 	onRetry: () => void;
+	onHome: () => void;
 }
 
 const HEADING = "m-0 text-[28px] font-extrabold tracking-[-0.035em] sm:text-4xl";
@@ -29,6 +35,50 @@ function Radar({ title, subtitle }: { title: string; subtitle: string }) {
 			</div>
 			<h2 className={HEADING}>{title}</h2>
 			<p className="m-0 text-[15px] opacity-75">{subtitle}</p>
+		</div>
+	);
+}
+
+function SearchingNotice({ online }: { online: number }) {
+	const showToast = useToast();
+	const { user } = useSession();
+	const [waitedLong, setWaitedLong] = useState(false);
+
+	useEffect(() => {
+		const timer = window.setTimeout(() => setWaitedLong(true), LONELY_SEARCH_AFTER_MS);
+		return () => window.clearTimeout(timer);
+	}, []);
+
+	const invite = async () => {
+		if ((await shareInvite(user?.referral)) === "copied") showToast(COPY.chat.inviteCopied);
+	};
+
+	if (!waitedLong || online > 2) {
+		return (
+			<Radar
+				title={COPY.chat.searching}
+				subtitle={online > 1 ? COPY.chat.onlineNow(online) : COPY.chat.searchingSub}
+			/>
+		);
+	}
+
+	return (
+		<div className={CENTERED}>
+			<h2 className={HEADING}>{COPY.chat.lonelyTitle}</h2>
+			<p className="m-0 max-w-sm text-[15px] opacity-75">{COPY.chat.lonelySub}</p>
+			{/* Live hour hint (disabled)
+			<p className="m-0 max-w-sm text-[15px] opacity-75">
+				{COPY.chat.lonelyLive(LIVE_HOUR.label)}
+			</p>
+			*/}
+			{user && (
+				<p className="m-0 max-w-sm text-sm font-semibold text-lime">
+					{COPY.landing.referralTitle(user.referral.rewardHours)}
+				</p>
+			)}
+			<Button variant="lime" size="md" className="mt-2.5" onClick={() => void invite()}>
+				{COPY.chat.invite}
+			</Button>
 		</div>
 	);
 }
@@ -58,7 +108,7 @@ function ProblemNotice({
 	);
 }
 
-export function PartnerStage({ phase, stream, mirror, muted, videoVisible, chatOpen, onRetry }: PartnerStageProps) {
+export function PartnerStage({ phase, stream, mirror, muted, videoVisible, chatOpen, online, onRetry, onHome }: PartnerStageProps) {
 	const videoRef = useStream(stream);
 
 	return (
@@ -81,9 +131,7 @@ export function PartnerStage({ phase, stream, mirror, muted, videoVisible, chatO
 			{phase === "media" && (
 				<Radar title={COPY.chat.mediaTitle} subtitle={COPY.chat.mediaSub} />
 			)}
-			{phase === "searching" && (
-				<Radar title={COPY.chat.searching} subtitle={COPY.chat.searchingSub} />
-			)}
+			{phase === "searching" && <SearchingNotice online={online} />}
 			{phase === "connecting" && (
 				<Radar title={COPY.chat.found} subtitle={COPY.chat.connectingSub} />
 			)}
@@ -93,6 +141,14 @@ export function PartnerStage({ phase, stream, mirror, muted, videoVisible, chatO
 					subtitle={COPY.chat.blockedSub}
 					action={COPY.chat.tryAgain}
 					onAction={onRetry}
+				/>
+			)}
+			{phase === "banned" && (
+				<ProblemNotice
+					title={COPY.chat.bannedTitle}
+					subtitle={COPY.chat.bannedSub}
+					action={COPY.chat.goHome}
+					onAction={onHome}
 				/>
 			)}
 			{phase === "offline" && (

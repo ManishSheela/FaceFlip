@@ -17,6 +17,7 @@ export type CallPhase =
 	| "connecting"
 	| "connected"
 	| "left"
+	| "banned"
 	| "offline";
 
 export type CallRole = "initiator" | "responder";
@@ -30,6 +31,15 @@ export interface User {
 	showMe: ShowMe;
 	hd: boolean;
 	premium: boolean;
+	premiumHoursLeft: number;
+	referral: Referral;
+}
+
+export interface Referral {
+	code: string;
+	rewardHours: number;
+	joined: number;
+	limit: number;
 }
 
 export interface Preferences {

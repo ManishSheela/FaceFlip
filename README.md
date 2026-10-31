@@ -3,7 +3,7 @@
 Random one-to-one video chat. Press Start, meet a stranger, and press Next to meet someone else.
 
 - `web/`: Next.js, TypeScript and Tailwind CSS
-- `server/`: Node.js, Express, Socket.IO and Prisma with SQLite
+- `server/`: Node.js, Express, Socket.IO and Prisma with PostgreSQL
 
 Video and audio go directly between browsers with WebRTC. The server only matches people and passes connection messages and text chat between them.
 
@@ -22,7 +22,9 @@ npm install
 cp .env.example .env
 ```
 
-Set `JWT_SECRET` in `server/.env` to a long random value, for example the output of `openssl rand -hex 32`. Then create the database:
+Set `JWT_SECRET` in `server/.env` to a long random value, for example the output of `openssl rand -hex 32`.
+
+You need a PostgreSQL database. Either run `docker compose -f docker-compose.dev.yml up -d` (the default `DATABASE_URL` in `.env.example` matches it), or without Docker run `npx prisma dev` in `server/` and copy the `postgres://` URL it prints into `DATABASE_URL`. Then create the tables:
 
 ```bash
 npm run db:migrate
@@ -68,7 +70,11 @@ Friends, the gender filter and HD video are Premium features. There is no paymen
 
 ## Configuration
 
-Some networks block direct connections between browsers. Set `TURN_URL`, `TURN_USERNAME` and `TURN_CREDENTIAL` to add a relay for those users.
+Some networks block direct connections between browsers. Set `TURN_URL` and `TURN_SECRET` (the shared secret of your coturn server) to add a relay for those users. `TURN_USERNAME` and `TURN_CREDENTIAL` still work for a single static login.
+
+## Deploying
+
+See [DEPLOY.md](DEPLOY.md) for the one-server Docker Compose setup (web, API, Postgres, TURN, HTTPS), moderation tools and backups.
 
 ## Scripts
 

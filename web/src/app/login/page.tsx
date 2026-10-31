@@ -10,7 +10,8 @@ import {
 	ROUTES,
 } from "@/constants";
 import { useSession } from "@/context/session-provider";
-import { GOOGLE_LOGIN_URL } from "@/lib/api";
+import { googleLoginUrl } from "@/lib/api";
+import { getStoredReferral } from "@/lib/referral";
 import { Button } from "@/components/ui/button";
 import { BackLink } from "@/components/layout/back-link";
 import { ScreenFrame } from "@/components/layout/screen-frame";
@@ -77,7 +78,10 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 					</div>
 
 					<a
-						href={GOOGLE_LOGIN_URL}
+						href={googleLoginUrl(null)}
+						onClick={(event) => {
+							event.currentTarget.href = googleLoginUrl(getStoredReferral());
+						}}
 						className="flex h-[54px] items-center justify-center gap-3 rounded-full border-[1.5px] border-edge bg-white text-[15px] font-bold hover:bg-canvas"
 					>
 						<GoogleMark />

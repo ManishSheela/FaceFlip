@@ -1,4 +1,11 @@
-import { REPORT_REASONS } from "./config.ts";
+import { createHmac } from "node:crypto";
+import {
+  BAN_DURATION_MS,
+  JWT_SECRET,
+  REPORT_BAN_THRESHOLD,
+  REPORT_REASONS,
+  REPORT_WINDOW_MS,
+} from "./config.ts";
 import { prisma } from "./db.ts";
 import type { ReportReason } from "./generated/prisma/client.ts";
 
@@ -26,13 +33,55 @@ export async function findBlockedUserIds(userId: string): Promise<string[]> {
   );
 }
 
+export function userKey(userId: string): string {
+  return `user:${userId}`;
+}
+
+export function ipKey(ip: string): string {
+  return `ip:${createHmac("sha256", JWT_SECRET).update(ip).digest("hex").slice(0, 24)}`;
+}
+
+export function subjectKey(who: { userId: string | null; ipKey: string }): string {
+  return who.userId ? userKey(who.userId) : who.ipKey;
+}
+
+export async function activeBan(who: { userId: string | null; ipKey: string }) {
+  const ban = await prisma.ban.findFirst({
+    where: {
+      key: { in: who.userId ? [userKey(who.userId), who.ipKey] : [who.ipKey] },
+      until: { gt: new Date() },
+    },
+  });
+  return ban;
+}
+
+export async function banKey(key: string, durationMs: number, reason: string) {
+  const until = new Date(Date.now() + durationMs);
+  await prisma.ban.upsert({
+    where: { key },
+    update: { until, reason },
+    create: { key, until, reason },
+  });
+}
+
 export async function saveReport(report: {
   reporterId: string | null;
   reportedId: string | null;
+  reporterKey: string;
+  reportedKey: string;
   roomId: string;
   reason: ReportReason;
 }) {
   await prisma.report.create({ data: report });
+
+  const since = new Date(Date.now() - REPORT_WINDOW_MS);
+  const reporters = await prisma.report.groupBy({
+    by: ["reporterKey"],
+    where: { reportedKey: report.reportedKey, createdAt: { gte: since } },
+  });
+  if (reporters.length >= REPORT_BAN_THRESHOLD) {
+    await banKey(report.reportedKey, BAN_DURATION_MS, "Auto-ban: repeated reports");
+  }
 }
 
 export async function saveBlock(blockerId: string, blockedId: string) {

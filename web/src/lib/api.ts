@@ -19,22 +19,31 @@ async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
 	}
 }
 
-export type AuthResult = { user: User } | { error: string; status: number };
+export type AuthResult =
+	| { user: User; referralBonusHours: number }
+	| { error: string; status: number };
 
 async function authenticate(
 	mode: AuthMode,
 	email: string,
 	password: string,
+	ref?: string | null,
 ): Promise<AuthResult | null> {
 	try {
 		const response = await fetch(`${API_URL}/auth/${mode === "signup" ? "signup" : "login"}`, {
 			method: "POST",
 			credentials: "include",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ email, password }),
+			body: JSON.stringify({ email, password, ref: mode === "signup" ? ref : undefined }),
 		});
-		const body = (await response.json()) as { user?: User; error?: string };
-		if (response.ok && body.user) return { user: body.user };
+		const body = (await response.json()) as {
+			user?: User;
+			error?: string;
+			referralBonusHours?: number;
+		};
+		if (response.ok && body.user) {
+			return { user: body.user, referralBonusHours: body.referralBonusHours ?? 0 };
+		}
 		return { error: body.error ?? "", status: response.status };
 	} catch (err) {
 		console.error("Authentication request failed", err);
@@ -44,6 +53,19 @@ async function authenticate(
 
 export const api = {
 	authenticate,
+
+	async fetchStats() {
+		return request<{ online: number; waiting: number }>("/stats");
+	},
+
+	// Live hour waitlist (disabled):
+	// async joinWaitlist(email: string) {
+	// 	const data = await request<{ ok: boolean }>("/waitlist", {
+	// 		method: "POST",
+	// 		body: JSON.stringify({ email }),
+	// 	});
+	// 	return data?.ok === true;
+	// },
 
 	async fetchSession() {
 		const data = await request<{ user: User | null }>("/auth/me");
@@ -83,4 +105,7 @@ export const api = {
 	},
 };
 
-export const GOOGLE_LOGIN_URL = `${API_URL}/auth/google`;
+// Passes a stored invite code through the Google redirect so the reward still applies.
+export function googleLoginUrl(ref: string | null): string {
+	return ref ? `${API_URL}/auth/google?ref=${encodeURIComponent(ref)}` : `${API_URL}/auth/google`;
+}

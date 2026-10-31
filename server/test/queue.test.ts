@@ -6,6 +6,7 @@ function entry(socketId: string, overrides: Partial<QueueEntry> = {}): QueueEntr
   return {
     socketId,
     userId: null,
+    ipKey: `ip:${socketId}`,
     gender: "Male",
     seek: null,
     blockedUserIds: new Set(),

@@ -6,6 +6,7 @@ import { COPY, GENDERS, ROUTES } from "@/constants";
 import { useSession } from "@/context/session-provider";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
+import { OnlineBadge } from "@/components/landing/online-badge";
 import { FiltersSheet } from "@/components/overlays/filters-sheet";
 
 export function StartCard() {
@@ -20,7 +21,8 @@ export function StartCard() {
 
 	return (
 		<section className="relative z-[1] flex w-full min-w-0 flex-col gap-5 rounded-[28px] border border-line bg-white p-8 text-left text-ink lg:w-[400px] lg:flex-none">
-			<h2 className="m-0 text-[26px] font-extrabold leading-[1.05] tracking-[-0.035em]">
+			<OnlineBadge />
+			<h2 className="-mt-2 m-0 text-[26px] font-extrabold leading-[1.05] tracking-[-0.035em]">
 				{COPY.landing.cardTitle}
 			</h2>
 

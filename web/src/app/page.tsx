@@ -1,10 +1,12 @@
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { LandingNav } from "@/components/landing/landing-nav";
+import { ReferralSection } from "@/components/landing/referral-section";
 import { PerksAndPricing } from "@/components/landing/perks-and-pricing";
 import { StartCard } from "@/components/landing/start-card";
 import { Container } from "@/components/layout/container";
 import { Stickers } from "@/components/layout/stickers";
-import { APP_NAME, COPY } from "@/constants";
+import Link from "next/link";
+import { APP_NAME, COPY, ROUTES } from "@/constants";
 
 export default function HomePage() {
 	return (
@@ -29,6 +31,8 @@ export default function HomePage() {
 				</Container>
 			</div>
 
+			{/* <LiveSection /> (live hour, disabled) */}
+			<ReferralSection />
 			<HowItWorks />
 			<PerksAndPricing />
 
@@ -39,6 +43,14 @@ export default function HomePage() {
 						<span className="text-lime">.</span>
 					</span>
 					<span>{COPY.landing.footerNote}</span>
+					<nav className="flex gap-4 font-semibold">
+						<Link href={ROUTES.terms} className="hover:text-lime">
+							{COPY.landing.terms}
+						</Link>
+						<Link href={ROUTES.privacy} className="hover:text-lime">
+							{COPY.landing.privacy}
+						</Link>
+					</nav>
 				</Container>
 			</footer>
 		</div>

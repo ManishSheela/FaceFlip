@@ -13,6 +13,7 @@ import {
 import { COPY, DEFAULT_PREFERENCES } from "@/constants";
 import { useToast } from "@/context/toast-provider";
 import { api } from "@/lib/api";
+import { clearStoredReferral, getStoredReferral } from "@/lib/referral";
 import type { Preferences, User } from "@/types";
 
 type SessionStatus = "loading" | "ready";
@@ -79,13 +80,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 	const signIn = useCallback(async (email: string, password: string) => {
 		let result = await api.authenticate("login", email, password);
 		if (result && "error" in result && result.status === 401) {
-			result = await api.authenticate("signup", email, password);
+			result = await api.authenticate("signup", email, password, getStoredReferral());
 			if (result && "error" in result && result.status === 409) return COPY.auth.wrongPassword;
 		}
 		if (!result || "error" in result) return result?.error || COPY.auth.failed;
 		setUser(result.user);
+		if (result.referralBonusHours > 0) {
+			clearStoredReferral();
+			showToast(COPY.landing.referralEarned(result.referralBonusHours));
+		}
 		return null;
-	}, []);
+	}, [showToast]);
 
 	const signOut = useCallback(async () => {
 		if (!(await api.logout())) {

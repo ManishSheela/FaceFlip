@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
 }
 
 enum Gender {
@@ -41,8 +41,13 @@ model User {
   showMe       ShowMe    @default(EVERYONE)
   hd           Boolean   @default(false)
   premiumUntil DateTime?
+  referralCode String    @unique @default(dbgenerated("substr(md5((random())::text), 1, 8)"))
+  referredById String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  referredBy User?  @relation("Referral", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals  User[] @relation("Referral")
 
   friendshipsSent     Friendship[] @relation("Requester")
   friendshipsReceived Friendship[] @relation("Addressee")
@@ -50,6 +55,8 @@ model User {
   reportsReceived     Report[]     @relation("Reported")
   blocksMade          Block[]      @relation("Blocker")
   blocksReceived      Block[]      @relation("Blocked")
+
+  @@index([referredById])
 }
 
 model Friendship {
@@ -68,17 +75,20 @@ model Friendship {
 }
 
 model Report {
-  id         String       @id @default(cuid())
-  reporterId String?
-  reportedId String?
-  roomId     String
-  reason     ReportReason
-  createdAt  DateTime     @default(now())
+  id          String       @id @default(cuid())
+  reporterId  String?
+  reportedId  String?
+  roomId      String
+  reason      ReportReason
+  reporterKey String?
+  reportedKey String?
+  createdAt   DateTime     @default(now())
 
   reporter User? @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
   reported User? @relation("Reported", fields: [reportedId], references: [id], onDelete: SetNull)
 
   @@index([reportedId])
+  @@index([reportedKey, createdAt])
 }
 
 model Block {
@@ -92,4 +102,19 @@ model Block {
 
   @@unique([blockerId, blockedId])
   @@index([blockedId])
+}
+
+model Ban {
+  key       String   @id
+  until     DateTime
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([until])
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
 }

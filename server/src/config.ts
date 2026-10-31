@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import "dotenv/config";
 
 function requiredEnv(name: string): string {
@@ -9,6 +10,10 @@ function requiredEnv(name: string): string {
 export const PORT = Number(process.env.PORT ?? 4000);
 export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? "http://localhost:5174";
 export const IS_PRODUCTION = process.env.NODE_ENV === "production";
+export const TRUST_PROXY = process.env.TRUST_PROXY === "true";
+export const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
+export const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "";
+export const SENTRY_DSN = process.env.SENTRY_DSN ?? "";
 export const DATABASE_URL = requiredEnv("DATABASE_URL");
 export const JWT_SECRET = requiredEnv("JWT_SECRET");
 
@@ -44,6 +49,18 @@ export const MAX_SOCKET_PAYLOAD_BYTES = 64 * 1024;
 
 export const REMATCH_COOLDOWN_MS = 10_000;
 export const QUEUE_SWEEP_INTERVAL_MS = 2_000;
+
+export const REPORT_BAN_THRESHOLD = 3;
+export const REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
+export const BAN_DURATION_MS = 24 * 60 * 60 * 1000;
+
+// Hours of Premium given to both the inviter and the friend they bring in.
+export const REFERRAL_REWARD_HOURS = 48;
+export const MAX_REWARDED_REFERRALS = 10;
+export const REFERRAL_COOKIE = "newfaces_ref";
+
+export const WAITLIST_RATE_LIMIT = { max: 5, windowMs: 60_000 };
+export const PRESENCE_BROADCAST_INTERVAL_MS = 5_000;
 
 export const ACCOUNT_RATE_LIMIT = { max: 30, windowMs: 60_000 };
 export const AUTH_RATE_LIMIT = { max: 10, windowMs: 60_000 };
@@ -85,24 +102,17 @@ export const ERRORS = {
   badCredentials: "Incorrect email or password.",
   premiumRequired: "This is a Premium feature.",
   invalidRequest: "Invalid request.",
+  unauthorized: "Unauthorized.",
   notFound: "Not found.",
 };
 
-function iceServers(): RTCIceServerConfig[] {
-  const stun = (process.env.STUN_URLS ?? "stun:stun.l.google.com:19302")
+const TURN_CREDENTIAL_TTL_S = 24 * 60 * 60;
+
+function splitList(value: string | undefined): string[] {
+  return (value ?? "")
     .split(",")
     .map((url) => url.trim())
     .filter(Boolean);
-  const servers: RTCIceServerConfig[] = stun.length ? [{ urls: stun }] : [];
-
-  if (process.env.TURN_URL) {
-    servers.push({
-      urls: process.env.TURN_URL,
-      username: process.env.TURN_USERNAME,
-      credential: process.env.TURN_CREDENTIAL,
-    });
-  }
-  return servers;
 }
 
 export interface RTCIceServerConfig {
@@ -111,4 +121,29 @@ export interface RTCIceServerConfig {
   credential?: string;
 }
 
-export const ICE_SERVERS = iceServers();
+const STUN_SERVERS = splitList(process.env.STUN_URLS ?? "stun:stun.l.google.com:19302");
+const TURN_URLS = splitList(process.env.TURN_URL);
+const TURN_SECRET = process.env.TURN_SECRET ?? "";
+
+// With TURN_SECRET set, credentials are short-lived and derived from the secret
+// shared with coturn (`use-auth-secret`), so they never need to be stored.
+function turnServer(): RTCIceServerConfig | null {
+  if (!TURN_URLS.length) return null;
+  if (!TURN_SECRET) {
+    return {
+      urls: TURN_URLS,
+      username: process.env.TURN_USERNAME,
+      credential: process.env.TURN_CREDENTIAL,
+    };
+  }
+  const username = String(Math.floor(Date.now() / 1000) + TURN_CREDENTIAL_TTL_S);
+  const credential = createHmac("sha1", TURN_SECRET).update(username).digest("base64");
+  return { urls: TURN_URLS, username, credential };
+}
+
+export function getIceServers(): RTCIceServerConfig[] {
+  const servers: RTCIceServerConfig[] = STUN_SERVERS.length ? [{ urls: STUN_SERVERS }] : [];
+  const turn = turnServer();
+  if (turn) servers.push(turn);
+  return servers;
+}

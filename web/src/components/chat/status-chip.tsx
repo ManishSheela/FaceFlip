@@ -17,6 +17,7 @@ function statusText(phase: CallPhase, partner: MatchPartner | null) {
 			return COPY.chat.chipSearching;
 		case "media":
 		case "blocked":
+		case "banned":
 			return COPY.chat.chipWaiting;
 		case "left":
 		case "offline":

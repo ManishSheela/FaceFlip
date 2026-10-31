@@ -3,6 +3,7 @@ import type { PublicGender } from "../accounts.ts";
 export interface QueueEntry {
   socketId: string;
   userId: string | null;
+  ipKey: string;
   gender: PublicGender;
   seek: PublicGender | null;
   blockedUserIds: Set<string>;

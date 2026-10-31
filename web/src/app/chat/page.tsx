@@ -68,7 +68,9 @@ function ChatView() {
 				muted={swapped}
 				videoVisible={swapped ? call.camOn : connected}
 				chatOpen={chatOpen}
+				online={call.online}
 				onRetry={call.retry}
+				onHome={() => router.push(ROUTES.home)}
 			/>
 
 			<StatusChip phase={call.phase} partner={call.partner} />

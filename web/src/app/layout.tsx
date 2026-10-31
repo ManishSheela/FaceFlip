@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { APP_NAME } from "@/constants";
 import { SessionProvider } from "@/context/session-provider";
+import { ReferralCapture } from "@/components/referral-capture";
 import { ToastProvider } from "@/context/toast-provider";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -27,7 +28,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 		<html lang="en" className={jakarta.variable}>
 			<body>
 				<ToastProvider>
-					<SessionProvider>{children}</SessionProvider>
+					<SessionProvider>
+						<ReferralCapture />
+						{children}
+					</SessionProvider>
 				</ToastProvider>
 			</body>
 		</html>

@@ -1,0 +1,76 @@
+# Deploying FaceFlip
+
+One small VPS (2 vCPU / 2 GB RAM is plenty for ~500 users) runs everything with Docker Compose: web, API, Postgres, a TURN relay and Caddy (automatic HTTPS).
+
+## 1. DNS
+
+Point these A records at the server's public IP. Leave them **DNS only** (no Cloudflare proxy) so WebSockets and TURN work:
+
+- `example.com` and `www.example.com`
+- `api.example.com`
+- `turn.example.com`
+
+The web app and API must share a parent domain (`example.com` / `api.example.com`) so the sign-in cookie is sent to the API.
+
+## 2. Firewall
+
+Open: `80/tcp`, `443/tcp`, `3478/tcp`, `3478/udp`, `49160-49200/udp`.
+
+## 3. Configure
+
+```bash
+cp .env.example .env
+```
+
+Fill in `APP_DOMAIN`, `PUBLIC_IP` and these secrets (each `openssl rand -hex 32`): `POSTGRES_PASSWORD`, `JWT_SECRET`, `ADMIN_TOKEN`, `TURN_SECRET`.
+
+## 4. Google sign-in (optional)
+
+In Google Cloud Console, create an OAuth client (Web application):
+
+- Authorized redirect URI: `https://api.example.com/auth/google/callback`
+- On the OAuth consent screen, set the publishing status to **In production**, otherwise only listed test users can sign in.
+
+Put the client ID and secret in `.env`.
+
+## 5. Start
+
+```bash
+docker compose up -d --build
+```
+
+The API applies database migrations on every start. Check `https://api.example.com/health`.
+
+Test TURN once with <https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/>: add `turn:turn.example.com:3478`, a username/credential generated from `TURN_SECRET` (or temporarily test with a static user), and look for a `relay` candidate.
+
+## Operations
+
+- **Backups:** `./scripts/backup.sh` writes a compressed dump to `backups/`. Run it daily from cron and copy the folder off the server.
+- **Monitoring:** point an uptime monitor (UptimeRobot, BetterStack) at `https://api.example.com/health`. It returns 503 when the database is unreachable.
+- **Logs:** `docker compose logs -f server`.
+- **Update:** `git pull && docker compose up -d --build`.
+
+## Moderation
+
+Three distinct reporters within 24 hours auto-ban the reported account (or, for guests, their hashed IP) for 24 hours. Review and act with the admin token:
+
+```bash
+curl -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/reports
+curl -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/bans
+curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"key":"user:<id>","hours":720,"reason":"Nudity"}' https://api.example.com/admin/bans
+curl -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/bans/<key>
+curl -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/waitlist
+```
+
+Ban keys look like `user:<id>` or `ip:<hash>` and appear in the reports list.
+
+## Referrals
+
+A signed-in user gets an invite link (`https://example.com/?ref=<code>`). When a friend signs up through it (email or Google), both get 48 hours of Premium, stacked on any Premium they already have. Each person can be rewarded for at most 10 friends. Change `REFERRAL_REWARD_HOURS` and `MAX_REWARDED_REFERRALS` in `server/src/config.ts`.
+
+Emails are not verified yet, so someone can create fake accounts to farm hours. The 10-friend cap limits the damage; add email verification before raising it.
+
+## Scaling note
+
+Matching state lives in the memory of one API process, so run exactly one `server` instance. That comfortably handles several hundred concurrent users. Going beyond one instance needs a shared queue (Redis) first.

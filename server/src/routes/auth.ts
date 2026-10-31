@@ -19,14 +19,20 @@ import {
   CLIENT_ORIGIN,
   EMAIL_PATTERN,
   ERRORS,
+  IS_PRODUCTION,
   LOGIN_ERRORS,
+  OAUTH_CALLBACK_PATH,
+  OAUTH_STATE_MAX_AGE_MS,
   MAX_EMAIL_LENGTH,
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
+  REFERRAL_COOKIE,
+  REFERRAL_REWARD_HOURS,
 } from "../config.ts";
 import { prisma } from "../db.ts";
 import { hashPassword, verifyPassword } from "../passwords.ts";
 import { rateLimitByIp, rateLimitByUser } from "../rate-limit.ts";
+import { applyReferral, normalizeReferralCode, referralsJoined } from "../referrals.ts";
 
 interface Credentials {
   email: string;
@@ -47,28 +53,36 @@ async function findOrCreateGoogleUser(profile: GoogleProfile) {
   const existing = await prisma.user.findFirst({
     where: { OR: [{ googleId: profile.googleId }, { email: profile.email }] },
   });
-  if (!existing) return prisma.user.create({ data: profile });
-  return prisma.user.update({
+  if (!existing) return { user: await prisma.user.create({ data: profile }), created: true };
+  const user = await prisma.user.update({
     where: { id: existing.id },
     data: { googleId: profile.googleId, name: profile.name || existing.name },
   });
+  return { user, created: false };
 }
+
+const referralCookie = { httpOnly: true, sameSite: "lax", secure: IS_PRODUCTION, path: OAUTH_CALLBACK_PATH, maxAge: OAUTH_STATE_MAX_AGE_MS } as const;
 
 export function createAuthRouter() {
   const router = Router();
   const limitAuth = rateLimitByIp(AUTH_RATE_LIMIT);
 
-  router.get("/google", (_req, res) => {
+  router.get("/google", (req, res) => {
     if (!isGoogleConfigured()) {
       res.redirect(loginErrorUrl(LOGIN_ERRORS.unavailable));
       return;
     }
+    // Remember the inviter's code across the Google redirect.
+    const ref = normalizeReferralCode(req.query.ref);
+    if (ref) res.cookie(REFERRAL_COOKIE, ref, referralCookie);
     res.redirect(googleSignInUrl(res));
   });
 
   router.get("/google/callback", async (req, res) => {
     const stateIsValid = consumeOAuthState(req, res);
     const { code } = req.query;
+    const referralCode = req.cookies?.[REFERRAL_COOKIE];
+    res.clearCookie(REFERRAL_COOKIE, { ...referralCookie, maxAge: undefined });
 
     if (typeof code !== "string") {
       res.redirect(loginErrorUrl(LOGIN_ERRORS.cancelled));
@@ -82,9 +96,11 @@ export function createAuthRouter() {
 
     try {
       const profile = await exchangeCodeForProfile(code);
-      const user = await findOrCreateGoogleUser(profile);
+      const { user, created } = await findOrCreateGoogleUser(profile);
+      const rewarded = created && (await applyReferral(user.id, referralCode));
       setSessionCookie(res, user.id);
-      res.redirect(`${CLIENT_ORIGIN}${AFTER_LOGIN_PATH}`);
+      const bonus = rewarded ? `?referral=${REFERRAL_REWARD_HOURS}` : "";
+      res.redirect(`${CLIENT_ORIGIN}${AFTER_LOGIN_PATH}${bonus}`);
     } catch (err) {
       console.error("Google sign-in failed", err);
       res.redirect(loginErrorUrl(LOGIN_ERRORS.failed));
@@ -114,8 +130,15 @@ export function createAuthRouter() {
     const user = await prisma.user.create({
       data: { email, name: nameFromEmail(email), passwordHash: await hashPassword(password) },
     });
+    const rewarded = await applyReferral(user.id, (req.body as { ref?: unknown })?.ref);
+    const fresh = rewarded
+      ? ((await prisma.user.findUnique({ where: { id: user.id } })) ?? user)
+      : user;
     setSessionCookie(res, user.id);
-    res.status(201).json({ user: toPublicUser(user) });
+    res.status(201).json({
+      user: toPublicUser(fresh),
+      referralBonusHours: rewarded ? REFERRAL_REWARD_HOURS : 0,
+    });
   });
 
   router.post("/login", limitAuth, async (req, res) => {
@@ -132,13 +155,13 @@ export function createAuthRouter() {
       return;
     }
     setSessionCookie(res, user.id);
-    res.json({ user: toPublicUser(user) });
+    res.json({ user: toPublicUser(user, await referralsJoined(user.id)) });
   });
 
   router.get("/me", async (req, res) => {
     const userId = sessionUserId(req);
     const user = userId ? await prisma.user.findUnique({ where: { id: userId } }) : null;
-    res.json({ user: user ? toPublicUser(user) : null });
+    res.json({ user: user ? toPublicUser(user, await referralsJoined(user.id)) : null });
   });
 
   router.patch(
@@ -165,7 +188,7 @@ export function createAuthRouter() {
         where: { id: user.id },
         data: result.data,
       });
-      res.json({ user: toPublicUser(updated) });
+      res.json({ user: toPublicUser(updated, await referralsJoined(updated.id)) });
     },
   );
 

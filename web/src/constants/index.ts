@@ -9,7 +9,16 @@ export const ROUTES = {
 	login: "/login",
 	premium: "/premium",
 	chat: "/chat",
+	terms: "/terms",
+	privacy: "/privacy",
 } as const;
+
+export const STATS_POLL_MS = 15_000;
+export const LONELY_SEARCH_AFTER_MS = 8_000;
+export const REFERRAL_STORAGE_KEY = "newfaces_ref";
+
+// Live hour (disabled): daily window when the community agrees to be online together.
+// export const LIVE_HOUR = { startHour: 20, endHour: 22, timeZone: "Asia/Kolkata", label: "8–10 PM IST" };
 
 export const TOAST_DURATION_MS = 2200;
 export const GUEST_NUDGE_AT_NEXT = 3;
@@ -136,6 +145,34 @@ export const COPY = {
 		guidelines: "Community guidelines",
 		guidelinesTitle: "Keep it friendly",
 		guidelinesSub: "Everyone here is a real person. Help keep newfaces a good place to talk.",
+		liveNow: (online: number) =>
+			online === 1 ? "1 person online now" : `${online} people online now`,
+		liveEmpty: "Be one of the first in today",
+		// Live hour copy (disabled):
+		// liveHourOn: (label: string) => `Live hour is on · ${label}`,
+		// liveHourNext: (label: string) => `Live hour every day · ${label}`,
+		// liveHourBlurb: "Everyone shows up together, so you meet someone right away.",
+		// waitlistTitle: "Get a reminder before live hour",
+		// waitlistPlaceholder: "Email address",
+		// waitlistJoin: "Remind me",
+		// waitlistDone: "You're on the list. We'll email you.",
+		// waitlistFailed: "Couldn't save that. Check the email and try again.",
+		referralTitle: (hours: number) => `Invite a friend, you both get ${hours} hours of Premium`,
+		referralBlurb: (hours: number) =>
+			`Share your link. When a friend signs up, you each get ${hours} hours of Premium: gender filter, HD and friends.`,
+		referralGuestBlurb: (hours: number) =>
+			`Create a free account to get your invite link. You and each friend who joins get ${hours} hours of Premium.`,
+		referralInvited: (hours: number) =>
+			`A friend invited you. Sign up now to get ${hours} hours of Premium.`,
+		referralSignUp: "Sign up to get your link",
+		referralCopy: "Copy link",
+		referralCopied: "Link copied",
+		referralShare: "Share",
+		referralJoined: (joined: number, limit: number) => `${joined} of ${limit} friends joined`,
+		referralPremiumLeft: (hours: number) => `Premium active · ${hours} hours left`,
+		referralEarned: (hours: number) => `Welcome! You got ${hours} hours of Premium.`,
+		terms: "Terms",
+		privacy: "Privacy",
 		footerNote: "18+ only · Be respectful · Report anyone who breaks the community guidelines",
 	},
 	auth: {
@@ -166,6 +203,18 @@ export const COPY = {
 		searching: "Hunting for magic…",
 		found: "Found someone…",
 		searchingSub: "Usually under 10 seconds",
+		lonelyTitle: "You're one of the first here",
+		lonelySub: "Not many people are online right now. Invite a friend and you can both jump in, or keep waiting.",
+		// lonelyLive: (label: string) => `Most people join during live hour: ${label}.`,
+		invite: "Invite a friend",
+		inviteCopied: "Link copied. Send it to a friend.",
+		inviteText: "Come video chat with me on newfaces",
+		inviteReferralText: (hours: number) =>
+			`Join me on newfaces and we both get ${hours} hours of Premium`,
+		onlineNow: (online: number) => `${online} online`,
+		bannedTitle: "You're on a break",
+		bannedSub: "Several people reported you, so chat is paused for 24 hours.",
+		goHome: "Back to home",
 		connectingSub: "Connecting",
 		connectionLost: "Connection lost",
 		connectionLostSub: "Check your network and try again.",

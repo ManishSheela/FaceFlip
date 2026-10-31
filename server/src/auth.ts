@@ -3,6 +3,7 @@ import type { CookieOptions, NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import {
   CLIENT_ORIGIN,
+  COOKIE_DOMAIN,
   ERRORS,
   GOOGLE_AUTH_URL,
   GOOGLE_CLIENT_ID,
@@ -25,6 +26,7 @@ const sessionCookie: CookieOptions = {
   sameSite: "lax",
   secure: IS_PRODUCTION,
   path: "/",
+  domain: COOKIE_DOMAIN,
 };
 
 const stateCookie: CookieOptions = {

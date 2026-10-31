@@ -1,7 +1,7 @@
 import type { Server, Socket } from "socket.io";
 import type { PublicGender } from "../accounts.ts";
 import {
-  ICE_SERVERS,
+  getIceServers,
   QUEUE_SWEEP_INTERVAL_MS,
   REMATCH_COOLDOWN_MS,
 } from "../config.ts";
@@ -10,6 +10,7 @@ import { RoomRegistry } from "../matching/rooms.ts";
 
 export interface SessionData {
   userId: string | null;
+  ipKey: string;
   gender: PublicGender;
   seek: PublicGender | null;
   blockedUserIds: Set<string>;
@@ -20,11 +21,20 @@ export interface SessionData {
 }
 
 function toQueueEntry(socket: Socket): QueueEntry {
-  const { userId, gender, seek, blockedUserIds, blockedSocketIds, avoidSocketId, avoidUntil } =
-    socket.data as SessionData;
+  const {
+    userId,
+    ipKey,
+    gender,
+    seek,
+    blockedUserIds,
+    blockedSocketIds,
+    avoidSocketId,
+    avoidUntil,
+  } = socket.data as SessionData;
   return {
     socketId: socket.id,
     userId,
+    ipKey,
     gender,
     seek,
     blockedUserIds,
@@ -53,7 +63,7 @@ export function createMatchmaker(io: Server) {
         roomId: room.roomId,
         role: index === 0 ? "initiator" : "responder",
         partner: { gender: partner.gender, signedIn: partner.userId !== null },
-        iceServers: ICE_SERVERS,
+        iceServers: getIceServers(),
       });
     });
   }
@@ -113,6 +123,6 @@ export function createMatchmaker(io: Server) {
     sessionOf,
     roomOf: (socketId: string) => rooms.roomOf(socketId),
     partnerOf: (socketId: string) => rooms.partnerOf(socketId),
-    stats: () => ({ waiting: queue.size, activeRooms: rooms.size }),
+    stats: () => ({ waiting: queue.size, activeRooms: rooms.size })
   };
 }

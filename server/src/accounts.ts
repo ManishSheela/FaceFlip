@@ -1,4 +1,9 @@
-import { GENDERS, SHOW_ME_OPTIONS } from "./config.ts";
+import {
+  GENDERS,
+  MAX_REWARDED_REFERRALS,
+  REFERRAL_REWARD_HOURS,
+  SHOW_ME_OPTIONS,
+} from "./config.ts";
 import type { Gender, ShowMe, User } from "./generated/prisma/client.ts";
 
 export type PublicGender = (typeof GENDERS)[number];
@@ -43,7 +48,12 @@ export function isPremium(user: Pick<User, "premiumUntil">): boolean {
   return Boolean(user.premiumUntil && user.premiumUntil > new Date());
 }
 
-export function toPublicUser(user: User) {
+function premiumHoursLeft(user: Pick<User, "premiumUntil">): number {
+  if (!user.premiumUntil) return 0;
+  return Math.max(0, Math.ceil((user.premiumUntil.getTime() - Date.now()) / 3_600_000));
+}
+
+export function toPublicUser(user: User, referralsJoined = 0) {
   return {
     id: user.id,
     name: user.name,
@@ -51,6 +61,13 @@ export function toPublicUser(user: User) {
     showMe: SHOW_ME_FROM_DB[user.showMe],
     hd: user.hd,
     premium: isPremium(user),
+    premiumHoursLeft: premiumHoursLeft(user),
+    referral: {
+      code: user.referralCode,
+      rewardHours: REFERRAL_REWARD_HOURS,
+      joined: referralsJoined,
+      limit: MAX_REWARDED_REFERRALS,
+    },
   };
 }
 

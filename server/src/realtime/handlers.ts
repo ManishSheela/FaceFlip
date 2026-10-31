@@ -11,7 +11,14 @@ import {
 } from "../config.ts";
 import { prisma } from "../db.ts";
 import { firstName, requestFriendship } from "../friends.ts";
-import { findBlockedUserIds, saveBlock, saveReport, toReportReason } from "../moderation.ts";
+import {
+  activeBan,
+  findBlockedUserIds,
+  saveBlock,
+  saveReport,
+  subjectKey,
+  toReportReason,
+} from "../moderation.ts";
 import type { Matchmaker, SessionData } from "./matchmaker.ts";
 
 type Register = (event: SocketEvent, handler: (payload: unknown) => unknown) => void;
@@ -48,6 +55,12 @@ export function registerHandlers(socket: Socket, matches: Matchmaker, on: Regist
 
   async function prepareSearch(payload: FindPayload): Promise<boolean> {
     if (payload?.ageConfirmed !== true) return false;
+
+    const ban = await activeBan(session);
+    if (ban) {
+      socket.emit("match:banned", { until: ban.until.toISOString() });
+      return false;
+    }
 
     session.gender = isGender(payload.gender) ? payload.gender : session.gender;
     session.seek = null;
@@ -116,6 +129,8 @@ export function registerHandlers(socket: Socket, matches: Matchmaker, on: Regist
       saveReport({
         reporterId: session.userId,
         reportedId: partner.userId,
+        reporterKey: subjectKey(session),
+        reportedKey: subjectKey(partner),
         roomId,
         reason: toReportReason(payload?.reason),
       }),
