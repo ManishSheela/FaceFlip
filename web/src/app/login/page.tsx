@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { use, useState, type FormEvent } from "react";
 import {
@@ -12,6 +13,7 @@ import {
 import { useSession } from "@/context/session-provider";
 import { googleLoginUrl } from "@/lib/api";
 import { getStoredReferral } from "@/lib/referral";
+import { AUTH_FIELD } from "@/components/auth/field";
 import { Button } from "@/components/ui/button";
 import { BackLink } from "@/components/layout/back-link";
 import { ScreenFrame } from "@/components/layout/screen-frame";
@@ -19,9 +21,6 @@ import { ScreenFrame } from "@/components/layout/screen-frame";
 interface LoginPageProps {
 	searchParams: Promise<{ error?: string }>;
 }
-
-const FIELD =
-	"h-[54px] w-full rounded-full border-[1.5px] border-line bg-canvas px-[22px] text-[15px] text-ink outline-none focus:border-brand focus:bg-white";
 
 function GoogleMark() {
 	return (
@@ -101,7 +100,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 						onChange={(event) => setEmail(event.target.value)}
 						placeholder={COPY.auth.email}
 						aria-label={COPY.auth.email}
-						className={FIELD}
+						className={AUTH_FIELD}
 					/>
 					<input
 						type="password"
@@ -110,8 +109,15 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 						onChange={(event) => setPassword(event.target.value)}
 						placeholder={COPY.auth.password}
 						aria-label={COPY.auth.password}
-						className={FIELD}
+						className={AUTH_FIELD}
 					/>
+
+					<Link
+						href={ROUTES.forgotPassword}
+						className="-mt-1 self-end text-sm font-medium text-muted hover:text-brand"
+					>
+						{COPY.auth.forgot}
+					</Link>
 
 					{error && (
 						<p role="alert" className="m-0 text-center text-sm font-medium text-danger">

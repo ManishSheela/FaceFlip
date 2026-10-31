@@ -1,12 +1,12 @@
 # Local Postgres for development: `docker compose -f docker-compose.dev.yml up -d`
-# Then set DATABASE_URL="postgresql://faceflip:faceflip@localhost:5432/faceflip" in server/.env
+# Then set DATABASE_URL="postgresql://newfaces:newfaces@localhost:5432/newfaces" in server/.env
 services:
   db:
     image: postgres:17
     environment:
-      POSTGRES_USER: faceflip
-      POSTGRES_PASSWORD: faceflip
-      POSTGRES_DB: faceflip
+      POSTGRES_USER: newfaces
+      POSTGRES_PASSWORD: newfaces
+      POSTGRES_DB: newfaces
     ports:
       - "5432:5432"
     volumes:

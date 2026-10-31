@@ -1,4 +1,4 @@
-# Deploying FaceFlip
+# Deploying newfaces
 
 One small VPS (2 vCPU / 2 GB RAM is plenty for ~500 users) runs everything with Docker Compose: web, API, Postgres, a TURN relay and Caddy (automatic HTTPS).
 
@@ -24,7 +24,17 @@ cp .env.example .env
 
 Fill in `APP_DOMAIN`, `PUBLIC_IP` and these secrets (each `openssl rand -hex 32`): `POSTGRES_PASSWORD`, `JWT_SECRET`, `ADMIN_TOKEN`, `TURN_SECRET`.
 
-## 4. Google sign-in (optional)
+## 4. Password reset emails
+
+Forgot-password sends an email with a link that works for 60 minutes.
+
+1. Create a free account at <https://resend.com> and add your domain (it gives you DNS records to add).
+2. Create an API key and put it in `.env` as `RESEND_API_KEY`.
+3. Set `EMAIL_FROM` to an address on that domain, for example `newfaces <noreply@example.com>`.
+
+Without `RESEND_API_KEY` no email is sent: in development the link is printed in the server log, and in production a "RESEND_API_KEY is not set" error is logged. Resend only delivers to your own address until the domain is verified.
+
+## 5. Google sign-in (optional)
 
 In Google Cloud Console, create an OAuth client (Web application):
 
@@ -33,7 +43,7 @@ In Google Cloud Console, create an OAuth client (Web application):
 
 Put the client ID and secret in `.env`.
 
-## 5. Start
+## 6. Start
 
 ```bash
 docker compose up -d --build

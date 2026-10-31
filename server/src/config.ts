@@ -14,6 +14,8 @@ export const TRUST_PROXY = process.env.TRUST_PROXY === "true";
 export const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
 export const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "";
 export const SENTRY_DSN = process.env.SENTRY_DSN ?? "";
+export const RESEND_API_KEY = process.env.RESEND_API_KEY ?? "";
+export const EMAIL_FROM = process.env.EMAIL_FROM ?? "newfaces <onboarding@resend.dev>";
 export const DATABASE_URL = requiredEnv("DATABASE_URL");
 export const JWT_SECRET = requiredEnv("JWT_SECRET");
 
@@ -59,6 +61,11 @@ export const REFERRAL_REWARD_HOURS = 48;
 export const MAX_REWARDED_REFERRALS = 10;
 export const REFERRAL_COOKIE = "newfaces_ref";
 
+export const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
+export const RESET_PATH = "/reset-password";
+export const FORGOT_IP_RATE_LIMIT = { max: 10, windowMs: 60 * 60_000 };
+export const FORGOT_EMAIL_RATE_LIMIT = { max: 3, windowMs: 60 * 60_000 };
+
 export const WAITLIST_RATE_LIMIT = { max: 5, windowMs: 60_000 };
 export const PRESENCE_BROADCAST_INTERVAL_MS = 5_000;
 
@@ -99,6 +106,7 @@ export const ERRORS = {
   invalidEmail: "Enter a valid email address.",
   weakPassword: `Password needs ${MIN_PASSWORD_LENGTH}+ characters.`,
   emailTaken: "An account with this email already exists.",
+  invalidResetLink: "This reset link is invalid or has expired.",
   badCredentials: "Incorrect email or password.",
   premiumRequired: "This is a Premium feature.",
   invalidRequest: "Invalid request.",

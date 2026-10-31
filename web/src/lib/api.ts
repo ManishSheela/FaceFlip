@@ -51,8 +51,33 @@ async function authenticate(
 	}
 }
 
+async function postAuth<T>(path: string, payload: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string } | null> {
+	try {
+		const response = await fetch(`${API_URL}${path}`, {
+			method: "POST",
+			credentials: "include",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
+		});
+		const body = (await response.json()) as T & { error?: string };
+		if (response.ok) return { ok: true, data: body };
+		return { ok: false, error: body.error ?? "" };
+	} catch (err) {
+		console.error(`POST ${path} failed`, err);
+		return null;
+	}
+}
+
 export const api = {
 	authenticate,
+
+	forgotPassword(email: string) {
+		return postAuth<{ ok: boolean }>("/auth/forgot", { email });
+	},
+
+	resetPassword(token: string, password: string) {
+		return postAuth<{ user: User }>("/auth/reset", { token, password });
+	},
 
 	async fetchStats() {
 		return request<{ online: number; waiting: number }>("/stats");

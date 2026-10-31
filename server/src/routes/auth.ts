@@ -19,6 +19,8 @@ import {
   CLIENT_ORIGIN,
   EMAIL_PATTERN,
   ERRORS,
+  FORGOT_EMAIL_RATE_LIMIT,
+  FORGOT_IP_RATE_LIMIT,
   IS_PRODUCTION,
   LOGIN_ERRORS,
   OAUTH_CALLBACK_PATH,
@@ -31,7 +33,8 @@ import {
 } from "../config.ts";
 import { prisma } from "../db.ts";
 import { hashPassword, verifyPassword } from "../passwords.ts";
-import { rateLimitByIp, rateLimitByUser } from "../rate-limit.ts";
+import { consumeResetToken, createResetToken, sendResetEmail } from "../password-reset.ts";
+import { createRateLimiter, rateLimitByIp, rateLimitByUser } from "../rate-limit.ts";
 import { applyReferral, normalizeReferralCode, referralsJoined } from "../referrals.ts";
 
 interface Credentials {
@@ -66,6 +69,8 @@ const referralCookie = { httpOnly: true, sameSite: "lax", secure: IS_PRODUCTION,
 export function createAuthRouter() {
   const router = Router();
   const limitAuth = rateLimitByIp(AUTH_RATE_LIMIT);
+  const limitForgotIp = rateLimitByIp(FORGOT_IP_RATE_LIMIT);
+  const allowForgotEmail = createRateLimiter(FORGOT_EMAIL_RATE_LIMIT);
 
   router.get("/google", (req, res) => {
     if (!isGoogleConfigured()) {
@@ -154,6 +159,49 @@ export function createAuthRouter() {
       res.status(401).json({ error: ERRORS.badCredentials });
       return;
     }
+    setSessionCookie(res, user.id);
+    res.json({ user: toPublicUser(user, await referralsJoined(user.id)) });
+  });
+
+  // Always answers the same way so it cannot be used to find out which emails have accounts.
+  router.post("/forgot", limitForgotIp, async (req, res) => {
+    const email = readCredentials({ ...req.body, password: "" })?.email ?? "";
+    if (!EMAIL_PATTERN.test(email) || email.length > MAX_EMAIL_LENGTH) {
+      res.status(400).json({ error: ERRORS.invalidEmail });
+      return;
+    }
+
+    if (allowForgotEmail(email)) {
+      try {
+        const user = await prisma.user.findUnique({ where: { email } });
+        if (user) await sendResetEmail(email, await createResetToken(user.id));
+      } catch (err) {
+        console.error("Password reset email failed", err);
+      }
+    }
+    res.json({ ok: true });
+  });
+
+  router.post("/reset", limitAuth, async (req, res) => {
+    const { token, password } = (req.body ?? {}) as Record<string, unknown>;
+    if (typeof token !== "string" || typeof password !== "string") {
+      res.status(400).json({ error: ERRORS.invalidResetLink });
+      return;
+    }
+    if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+      res.status(400).json({ error: ERRORS.weakPassword });
+      return;
+    }
+
+    const userId = await consumeResetToken(token);
+    if (!userId) {
+      res.status(400).json({ error: ERRORS.invalidResetLink });
+      return;
+    }
+    const user = await prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash: await hashPassword(password) },
+    });
     setSessionCookie(res, user.id);
     res.json({ user: toPublicUser(user, await referralsJoined(user.id)) });
   });

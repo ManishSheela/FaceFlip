@@ -27,6 +27,7 @@ interface SessionValue {
 	setAgeConfirmed: (confirmed: boolean) => void;
 	updatePreferences: (patch: Partial<Preferences>) => void;
 	signIn: (email: string, password: string) => Promise<string | null>;
+	resetPassword: (token: string, password: string) => Promise<string | null>;
 	signOut: () => Promise<void>;
 }
 
@@ -92,6 +93,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		return null;
 	}, [showToast]);
 
+	const resetPassword = useCallback(async (token: string, password: string) => {
+		const result = await api.resetPassword(token, password);
+		if (!result?.ok) return result?.error || COPY.auth.failed;
+		setUser(result.data.user);
+		return null;
+	}, []);
+
 	const signOut = useCallback(async () => {
 		if (!(await api.logout())) {
 			showToast(COPY.toasts.logoutFailed);
@@ -113,9 +121,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			setAgeConfirmed,
 			updatePreferences,
 			signIn,
+			resetPassword,
 			signOut,
 		}),
-		[user, status, guestPreferences, ageConfirmed, updatePreferences, signIn, signOut],
+		[user, status, guestPreferences, ageConfirmed, updatePreferences, signIn, resetPassword, signOut],
 	);
 
 	return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
