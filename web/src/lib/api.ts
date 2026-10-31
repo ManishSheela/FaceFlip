@@ -19,7 +19,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
 	}
 }
 
-export type AuthResult = { user: User } | { error: string };
+export type AuthResult = { user: User } | { error: string; status: number };
 
 async function authenticate(
 	mode: AuthMode,
@@ -35,7 +35,7 @@ async function authenticate(
 		});
 		const body = (await response.json()) as { user?: User; error?: string };
 		if (response.ok && body.user) return { user: body.user };
-		return { error: body.error ?? "" };
+		return { error: body.error ?? "", status: response.status };
 	} catch (err) {
 		console.error("Authentication request failed", err);
 		return null;

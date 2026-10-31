@@ -15,9 +15,9 @@ import { ChatPanel } from "@/components/chat/chat-panel";
 import { ControlDock } from "@/components/chat/control-dock";
 import { FriendRequestBanner } from "@/components/chat/friend-request-banner";
 import { PartnerStage } from "@/components/chat/partner-stage";
-import { SelfTile } from "@/components/chat/self-tile";
 import { StatusChip } from "@/components/chat/status-chip";
 import { TopActions } from "@/components/chat/top-actions";
+import { VideoTile } from "@/components/chat/video-tile";
 
 type ChatOverlay = "filters" | "friends" | "nudge" | "report";
 
@@ -28,8 +28,10 @@ function ChatView() {
 	const call = useCall();
 	const [chatOpen, setChatOpen] = useState(false);
 	const [overlay, setOverlay] = useState<ChatOverlay | null>(null);
+	const [swapRequested, setSwapRequested] = useState(false);
 	const nextPresses = useRef(0);
 	const connected = call.phase === "connected";
+	const swapped = swapRequested && connected;
 	const closeOverlay = () => setOverlay(null);
 
 	const next = () => {
@@ -37,6 +39,12 @@ function ChatView() {
 		if (!user && nextPresses.current === GUEST_NUDGE_AT_NEXT) setOverlay("nudge");
 		else call.skip();
 	};
+
+	const swapScreens = () => {
+		if (connected) setSwapRequested((value) => !value);
+	};
+
+	const selfLabel = !call.camOn ? COPY.chat.cameraOff : call.micOn ? COPY.chat.you : COPY.chat.muted;
 
 	const addFriend = () => {
 		if (!connected) showToast(COPY.toasts.waitUntilConnected);
@@ -55,7 +63,10 @@ function ChatView() {
 		<main className="relative h-dvh overflow-hidden text-white">
 			<PartnerStage
 				phase={call.phase}
-				stream={call.remoteStream}
+				stream={swapped ? call.localStream : call.remoteStream}
+				mirror={swapped}
+				muted={swapped}
+				videoVisible={swapped ? call.camOn : connected}
 				chatOpen={chatOpen}
 				onRetry={call.retry}
 			/>
@@ -67,7 +78,14 @@ function ChatView() {
 				onFriends={() => setOverlay("friends")}
 				onReport={openReport}
 			/>
-			<SelfTile stream={call.localStream} camOn={call.camOn} micOn={call.micOn} />
+			<VideoTile
+				stream={swapped ? call.remoteStream : call.localStream}
+				label={swapped ? COPY.chat.stranger : selfLabel}
+				mirror={!swapped}
+				muted={!swapped}
+				videoVisible={swapped || call.camOn}
+				onSwap={swapScreens}
+			/>
 
 			{connected && call.friend.state === "incoming" && (
 				<FriendRequestBanner

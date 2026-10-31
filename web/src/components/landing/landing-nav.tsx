@@ -6,6 +6,7 @@ import { APP_NAME, COPY, PREMIUM_BADGE, ROUTES } from "@/constants";
 import { useSession } from "@/context/session-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClasses } from "@/components/ui/button";
+import { FriendsIcon } from "@/components/icons";
 import { Container } from "@/components/layout/container";
 import { FriendsDrawer } from "@/components/overlays/friends-drawer";
 
@@ -38,10 +39,14 @@ export function LandingNav() {
 						type="button"
 						disabled={!isPremium}
 						onClick={() => setFriendsOpen(true)}
-						className={`${NAV_ITEM} hidden items-center gap-1.5 sm:flex`}
+						aria-label={COPY.landing.friends}
+						className={`${NAV_ITEM} flex items-center gap-1.5 !px-2 disabled:opacity-60 sm:!px-3`}
 					>
-						{COPY.landing.friends}
-						{!isPremium && <span className={CHIP}>{PREMIUM_BADGE}</span>}
+						<span className="sm:hidden">
+							<FriendsIcon size={18} />
+						</span>
+						<span className="hidden sm:inline">{COPY.landing.friends}</span>
+						{!isPremium && <span className={`${CHIP} hidden sm:inline`}>{PREMIUM_BADGE}</span>}
 					</button>
 
 					{!isPremium && (
@@ -49,7 +54,8 @@ export function LandingNav() {
 							href={ROUTES.premium}
 							className={buttonClasses({ variant: "lime", size: "pill", className: "font-bold" })}
 						>
-							{COPY.landing.joinPremium}
+							<span className="sm:hidden">{COPY.landing.joinPremiumShort}</span>
+							<span className="hidden sm:inline">{COPY.landing.joinPremium}</span>
 						</Link>
 					)}
 
@@ -65,20 +71,13 @@ export function LandingNav() {
 							</button>
 						</div>
 					) : (
-						<>
-							<Link
-								href={`${ROUTES.login}?mode=login`}
-								className={buttonClasses({ variant: "outline", size: "pill" })}
-							>
-								{COPY.landing.login}
-							</Link>
-							<Link
-								href={`${ROUTES.login}?mode=signup`}
-								className={buttonClasses({ variant: "cream", size: "pill" })}
-							>
-								{COPY.landing.signup}
-							</Link>
-						</>
+						<Link
+							href={ROUTES.login}
+							className={buttonClasses({ variant: "cream", size: "pill" })}
+						>
+							<span className="sm:hidden">{COPY.landing.loginShort}</span>
+						<span className="hidden sm:inline">{COPY.landing.login}</span>
+						</Link>
 					)}
 				</nav>
 			</Container>

@@ -13,7 +13,7 @@ const VARIANTS = {
 const SIZES = {
 	lg: "h-[54px] px-7 text-base font-extrabold",
 	md: "h-12 px-7 font-bold",
-	pill: "h-auto rounded-2xl px-3.5 py-[6.5px] text-[13px] font-semibold",
+	pill: "h-auto rounded-2xl px-3 py-1.5 text-xs font-semibold sm:px-3.5 sm:py-[6.5px] sm:text-[13px]",
 } as const;
 
 interface ButtonStyle {

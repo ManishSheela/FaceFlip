@@ -11,14 +11,12 @@ import {
 } from "@/constants";
 import { useSession } from "@/context/session-provider";
 import { GOOGLE_LOGIN_URL } from "@/lib/api";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BackLink } from "@/components/layout/back-link";
 import { ScreenFrame } from "@/components/layout/screen-frame";
-import type { AuthMode } from "@/types";
 
 interface LoginPageProps {
-	searchParams: Promise<{ mode?: string; error?: string }>;
+	searchParams: Promise<{ error?: string }>;
 }
 
 const FIELD =
@@ -39,7 +37,6 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 	const router = useRouter();
 	const { signIn } = useSession();
 	const params = use(searchParams);
-	const [mode, setMode] = useState<AuthMode>(params.mode === "login" ? "login" : "signup");
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(
@@ -48,17 +45,14 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 			: null,
 	);
 	const [submitting, setSubmitting] = useState(false);
-	const signingUp = mode === "signup";
 
 	const submit = async (event: FormEvent) => {
 		event.preventDefault();
 		if (!EMAIL_PATTERN.test(email)) return setError(COPY.auth.invalidEmail);
-		if (signingUp && password.length < MIN_PASSWORD_LENGTH) {
-			return setError(COPY.auth.weakPassword);
-		}
+		if (password.length < MIN_PASSWORD_LENGTH) return setError(COPY.auth.weakPassword);
 
 		setSubmitting(true);
-		const failure = await signIn(mode, email, password);
+		const failure = await signIn(email, password);
 		setSubmitting(false);
 		if (failure) setError(failure);
 		else router.push(ROUTES.home);
@@ -75,32 +69,11 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 				>
 					<div>
 						<h1 className="m-0 text-[30px] font-extrabold tracking-[-0.03em]">
-							{signingUp ? COPY.auth.signupTitle : COPY.auth.loginTitle}
+							{COPY.auth.title}
 						</h1>
 						<p className="m-0 mt-1.5 text-sm text-muted">
-							{signingUp ? COPY.auth.signupSub : COPY.auth.loginSub}
+							{COPY.auth.subtitle}
 						</p>
-					</div>
-
-					<div role="tablist" className="flex rounded-3xl bg-canvas p-1">
-						{(["signup", "login"] as const).map((tab) => (
-							<button
-								key={tab}
-								type="button"
-								role="tab"
-								aria-selected={tab === mode}
-								onClick={() => {
-									setMode(tab);
-									setError(null);
-								}}
-								className={cn(
-									"h-[42px] flex-1 rounded-[20px] text-sm font-bold",
-									tab === mode ? "bg-brand text-lime" : "bg-transparent text-ink-soft",
-								)}
-							>
-								{tab === "signup" ? COPY.auth.signupTab : COPY.auth.loginTab}
-							</button>
-						))}
 					</div>
 
 					<a
@@ -108,7 +81,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 						className="flex h-[54px] items-center justify-center gap-3 rounded-full border-[1.5px] border-edge bg-white text-[15px] font-bold hover:bg-canvas"
 					>
 						<GoogleMark />
-						{signingUp ? COPY.auth.googleSignup : COPY.auth.googleLogin}
+						{COPY.auth.google}
 					</a>
 
 					<div className="flex items-center gap-3 text-[13px] font-medium text-muted">
@@ -128,7 +101,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 					/>
 					<input
 						type="password"
-						autoComplete={signingUp ? "new-password" : "current-password"}
+						autoComplete="current-password"
 						value={password}
 						onChange={(event) => setPassword(event.target.value)}
 						placeholder={COPY.auth.password}
@@ -143,7 +116,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 					)}
 
 					<Button type="submit" disabled={submitting}>
-						{signingUp ? COPY.auth.createAccount : COPY.auth.login}
+						{COPY.auth.continue}
 					</Button>
 					<button
 						type="button"

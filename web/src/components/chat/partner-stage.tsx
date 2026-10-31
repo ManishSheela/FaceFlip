@@ -9,6 +9,9 @@ import { useStream } from "./use-stream";
 interface PartnerStageProps {
 	phase: CallPhase;
 	stream: MediaStream | null;
+	mirror: boolean;
+	muted: boolean;
+	videoVisible: boolean;
 	chatOpen: boolean;
 	onRetry: () => void;
 }
@@ -55,9 +58,8 @@ function ProblemNotice({
 	);
 }
 
-export function PartnerStage({ phase, stream, chatOpen, onRetry }: PartnerStageProps) {
+export function PartnerStage({ phase, stream, mirror, muted, videoVisible, chatOpen, onRetry }: PartnerStageProps) {
 	const videoRef = useStream(stream);
-	const connected = phase === "connected";
 
 	return (
 		<div
@@ -71,8 +73,9 @@ export function PartnerStage({ phase, stream, chatOpen, onRetry }: PartnerStageP
 				ref={videoRef}
 				autoPlay
 				playsInline
-				className="absolute inset-0 h-full w-full object-cover"
-				style={{ visibility: connected ? "visible" : "hidden" }}
+				muted={muted}
+				className={cn("absolute inset-0 h-full w-full object-cover", mirror && "scale-x-[-1]")}
+				style={{ visibility: videoVisible ? "visible" : "hidden" }}
 			/>
 
 			{phase === "media" && (

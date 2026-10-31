@@ -13,7 +13,7 @@ import {
 import { COPY, DEFAULT_PREFERENCES } from "@/constants";
 import { useToast } from "@/context/toast-provider";
 import { api } from "@/lib/api";
-import type { AuthMode, Preferences, User } from "@/types";
+import type { Preferences, User } from "@/types";
 
 type SessionStatus = "loading" | "ready";
 
@@ -25,7 +25,7 @@ interface SessionValue {
 	ageConfirmed: boolean;
 	setAgeConfirmed: (confirmed: boolean) => void;
 	updatePreferences: (patch: Partial<Preferences>) => void;
-	signIn: (mode: AuthMode, email: string, password: string) => Promise<string | null>;
+	signIn: (email: string, password: string) => Promise<string | null>;
 	signOut: () => Promise<void>;
 }
 
@@ -76,8 +76,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		[showToast],
 	);
 
-	const signIn = useCallback(async (mode: AuthMode, email: string, password: string) => {
-		const result = await api.authenticate(mode, email, password);
+	const signIn = useCallback(async (email: string, password: string) => {
+		let result = await api.authenticate("login", email, password);
+		if (result && "error" in result && result.status === 401) {
+			result = await api.authenticate("signup", email, password);
+			if (result && "error" in result && result.status === 409) return COPY.auth.wrongPassword;
+		}
 		if (!result || "error" in result) return result?.error || COPY.auth.failed;
 		setUser(result.user);
 		return null;

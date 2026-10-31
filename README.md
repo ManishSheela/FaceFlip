@@ -60,7 +60,7 @@ Google sign-in is optional. To turn it on, set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIEN
 | Page | What it is |
 | --- | --- |
 | `/` | Landing page with the start card, how it works, and plans |
-| `/login` | Sign up or log in (`?mode=login` or `?mode=signup`) |
+| `/login` | Log in or sign up (one form: an unknown email creates the account) |
 | `/premium` | Plans |
 | `/chat` | The video chat |
 

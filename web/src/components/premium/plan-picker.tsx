@@ -77,7 +77,7 @@ export function PlanPicker({ onContinueFree }: PlanPickerProps) {
 
 	const confirm = () => {
 		if (!selected.paid) onContinueFree();
-		else if (!user) router.push(`${ROUTES.login}?mode=signup`);
+		else if (!user) router.push(ROUTES.login);
 		else showToast(COPY.premium.unavailable);
 	};
 
