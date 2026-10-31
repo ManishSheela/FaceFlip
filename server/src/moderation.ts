@@ -77,7 +77,7 @@ export async function saveReport(report: {
   const since = new Date(Date.now() - REPORT_WINDOW_MS);
   const reporters = await prisma.report.groupBy({
     by: ["reporterKey"],
-    where: { reportedKey: report.reportedKey, createdAt: { gte: since } },
+    where: { reportedKey: report.reportedKey, status: "OPEN", createdAt: { gte: since } },
   });
   if (reporters.length >= REPORT_BAN_THRESHOLD) {
     await banKey(report.reportedKey, BAN_DURATION_MS, "Auto-ban: repeated reports");

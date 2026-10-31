@@ -12,7 +12,6 @@ export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN ?? "http://localhost:5174
 export const IS_PRODUCTION = process.env.NODE_ENV === "production";
 export const TRUST_PROXY = process.env.TRUST_PROXY === "true";
 export const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || undefined;
-export const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "";
 export const SENTRY_DSN = process.env.SENTRY_DSN ?? "";
 export const RESEND_API_KEY = process.env.RESEND_API_KEY ?? "";
 export const EMAIL_FROM = process.env.EMAIL_FROM ?? "newfaces <onboarding@resend.dev>";

@@ -9,6 +9,7 @@ export const ROUTES = {
 	login: "/login",
 	premium: "/premium",
 	chat: "/chat",
+	admin: "/admin",
 	forgotPassword: "/forgot-password",
 	resetPassword: "/reset-password",
 	terms: "/terms",

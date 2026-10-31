@@ -25,6 +25,12 @@ enum FriendshipStatus {
   DECLINED
 }
 
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTIONED
+}
+
 enum ReportReason {
   INAPPROPRIATE
   HARASSMENT
@@ -41,6 +47,7 @@ model User {
   showMe       ShowMe    @default(EVERYONE)
   hd           Boolean   @default(false)
   premiumUntil DateTime?
+  isAdmin      Boolean   @default(false)
   referralCode String    @unique @default(dbgenerated("substr(md5((random())::text), 1, 8)"))
   referredById String?
   createdAt    DateTime  @default(now())
@@ -83,6 +90,8 @@ model Report {
   reason      ReportReason
   reporterKey String?
   reportedKey String?
+  status      ReportStatus @default(OPEN)
+  reviewedAt  DateTime?
   createdAt   DateTime     @default(now())
 
   reporter User? @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
@@ -90,6 +99,7 @@ model Report {
 
   @@index([reportedId])
   @@index([reportedKey, createdAt])
+  @@index([status, createdAt])
 }
 
 model Block {

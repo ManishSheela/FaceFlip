@@ -22,7 +22,7 @@ Open: `80/tcp`, `443/tcp`, `3478/tcp`, `3478/udp`, `49160-49200/udp`.
 cp .env.example .env
 ```
 
-Fill in `APP_DOMAIN`, `PUBLIC_IP` and these secrets (each `openssl rand -hex 32`): `POSTGRES_PASSWORD`, `JWT_SECRET`, `ADMIN_TOKEN`, `TURN_SECRET`.
+Fill in `APP_DOMAIN`, `PUBLIC_IP` and these secrets (each `openssl rand -hex 32`): `POSTGRES_PASSWORD`, `JWT_SECRET`, `TURN_SECRET`.
 
 ## 4. Password reset emails
 
@@ -62,18 +62,23 @@ Test TURN once with <https://webrtc.github.io/samples/src/content/peerconnection
 
 ## Moderation
 
-Three distinct reporters within 24 hours auto-ban the reported account (or, for guests, their hashed IP) for 24 hours. Review and act with the admin token:
+Three distinct reporters within 24 hours auto-ban the reported account (or, for guests, their hashed IP) for 24 hours. Open reports can be reviewed in the admin dashboard.
 
-```bash
-curl -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/reports
-curl -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/bans
-curl -X POST -H "Authorization: Bearer $ADMIN_TOKEN" -H "Content-Type: application/json" \
-  -d '{"key":"user:<id>","hours":720,"reason":"Nudity"}' https://api.example.com/admin/bans
-curl -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/bans/<key>
-curl -H "Authorization: Bearer $ADMIN_TOKEN" https://api.example.com/admin/waitlist
-```
+### Admin dashboard
 
-Ban keys look like `user:<id>` or `ip:<hash>` and appear in the reports list.
+1. Sign up on the site with the email you will use as admin.
+2. Make that account an admin (run on the server, or locally against the same database):
+
+   ```bash
+   cd server && npm run make-admin -- you@example.com
+   ```
+
+   Use `-- you@example.com --remove` to take admin access away.
+3. Open `/admin`. You get live counts, a queue of reported people (most reporters first, "Under 18" reports highlighted), and buttons to ban for 24 hours, 7 days, 30 days or permanently, or to dismiss the reports. The Bans tab lists active bans with an Unban button.
+
+Dismissed and actioned reports no longer count toward the auto-ban threshold.
+
+Ban keys (shown on each card) look like `user:<id>` or `ip:<hash>`.
 
 ## Referrals
 

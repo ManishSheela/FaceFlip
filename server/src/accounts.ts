@@ -61,6 +61,7 @@ export function toPublicUser(user: User, referralsJoined = 0) {
     showMe: SHOW_ME_FROM_DB[user.showMe],
     hd: user.hd,
     premium: isPremium(user),
+    isAdmin: user.isAdmin,
     premiumHoursLeft: premiumHoursLeft(user),
     referral: {
       code: user.referralCode,

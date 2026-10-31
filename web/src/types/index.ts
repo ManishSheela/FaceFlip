@@ -31,6 +31,7 @@ export interface User {
 	showMe: ShowMe;
 	hd: boolean;
 	premium: boolean;
+	isAdmin: boolean;
 	premiumHoursLeft: number;
 	referral: Referral;
 }

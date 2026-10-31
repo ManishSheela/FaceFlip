@@ -31,7 +31,6 @@ services:
       COOKIE_DOMAIN: .${APP_DOMAIN}
       DATABASE_URL: postgresql://newfaces:${POSTGRES_PASSWORD}@db:5432/newfaces
       JWT_SECRET: ${JWT_SECRET}
-      ADMIN_TOKEN: ${ADMIN_TOKEN}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: https://api.${APP_DOMAIN}/auth/google/callback

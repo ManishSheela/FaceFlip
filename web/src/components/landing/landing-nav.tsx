@@ -49,6 +49,12 @@ export function LandingNav() {
 						{!isPremium && <span className={`${CHIP} hidden sm:inline`}>{PREMIUM_BADGE}</span>}
 					</button>
 
+					{user?.isAdmin && (
+						<Link href={ROUTES.admin} className={NAV_ITEM}>
+							Admin
+						</Link>
+					)}
+
 					{!isPremium && (
 						<Link
 							href={ROUTES.premium}

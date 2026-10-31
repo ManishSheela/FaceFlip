@@ -32,7 +32,7 @@ app.get("/health", async (_req, res) => {
   }
 });
 app.use(createPublicRouter(presence));
-app.use("/admin", createAdminRouter());
+app.use("/admin", createAdminRouter(presence));
 app.use("/auth", createAuthRouter());
 app.use("/friends", createFriendsRouter({ isUserOnline, notifyUser }));
 
