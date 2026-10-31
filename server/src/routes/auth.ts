@@ -1,0 +1,178 @@
+import { Router } from "express";
+import { buildProfileUpdate, toPublicUser } from "../accounts.ts";
+import {
+  clearSessionCookie,
+  consumeOAuthState,
+  exchangeCodeForProfile,
+  type GoogleProfile,
+  googleSignInUrl,
+  isGoogleConfigured,
+  loginErrorUrl,
+  requireSession,
+  sessionUserId,
+  setSessionCookie,
+} from "../auth.ts";
+import {
+  ACCOUNT_RATE_LIMIT,
+  AFTER_LOGIN_PATH,
+  AUTH_RATE_LIMIT,
+  CLIENT_ORIGIN,
+  EMAIL_PATTERN,
+  ERRORS,
+  LOGIN_ERRORS,
+  MAX_EMAIL_LENGTH,
+  MAX_PASSWORD_LENGTH,
+  MIN_PASSWORD_LENGTH,
+} from "../config.ts";
+import { prisma } from "../db.ts";
+import { hashPassword, verifyPassword } from "../passwords.ts";
+import { rateLimitByIp, rateLimitByUser } from "../rate-limit.ts";
+
+interface Credentials {
+  email: string;
+  password: string;
+}
+
+function readCredentials(body: unknown): Credentials | null {
+  const { email, password } = (body ?? {}) as Record<string, unknown>;
+  if (typeof email !== "string" || typeof password !== "string") return null;
+  return { email: email.trim().toLowerCase(), password };
+}
+
+function nameFromEmail(email: string): string {
+  return email.split("@")[0];
+}
+
+async function findOrCreateGoogleUser(profile: GoogleProfile) {
+  const existing = await prisma.user.findFirst({
+    where: { OR: [{ googleId: profile.googleId }, { email: profile.email }] },
+  });
+  if (!existing) return prisma.user.create({ data: profile });
+  return prisma.user.update({
+    where: { id: existing.id },
+    data: { googleId: profile.googleId, name: profile.name || existing.name },
+  });
+}
+
+export function createAuthRouter() {
+  const router = Router();
+  const limitAuth = rateLimitByIp(AUTH_RATE_LIMIT);
+
+  router.get("/google", (_req, res) => {
+    if (!isGoogleConfigured()) {
+      res.redirect(loginErrorUrl(LOGIN_ERRORS.unavailable));
+      return;
+    }
+    res.redirect(googleSignInUrl(res));
+  });
+
+  router.get("/google/callback", async (req, res) => {
+    const stateIsValid = consumeOAuthState(req, res);
+    const { code } = req.query;
+
+    if (typeof code !== "string") {
+      res.redirect(loginErrorUrl(LOGIN_ERRORS.cancelled));
+      return;
+    }
+    if (!stateIsValid) {
+      console.error("Google sign-in rejected: OAuth state mismatch.");
+      res.redirect(loginErrorUrl(LOGIN_ERRORS.failed));
+      return;
+    }
+
+    try {
+      const profile = await exchangeCodeForProfile(code);
+      const user = await findOrCreateGoogleUser(profile);
+      setSessionCookie(res, user.id);
+      res.redirect(`${CLIENT_ORIGIN}${AFTER_LOGIN_PATH}`);
+    } catch (err) {
+      console.error("Google sign-in failed", err);
+      res.redirect(loginErrorUrl(LOGIN_ERRORS.failed));
+    }
+  });
+
+  router.post("/signup", limitAuth, async (req, res) => {
+    const credentials = readCredentials(req.body);
+    if (
+      !credentials ||
+      credentials.email.length > MAX_EMAIL_LENGTH ||
+      !EMAIL_PATTERN.test(credentials.email)
+    ) {
+      res.status(400).json({ error: ERRORS.invalidEmail });
+      return;
+    }
+    const { email, password } = credentials;
+    if (password.length < MIN_PASSWORD_LENGTH || password.length > MAX_PASSWORD_LENGTH) {
+      res.status(400).json({ error: ERRORS.weakPassword });
+      return;
+    }
+    if (await prisma.user.findUnique({ where: { email } })) {
+      res.status(409).json({ error: ERRORS.emailTaken });
+      return;
+    }
+
+    const user = await prisma.user.create({
+      data: { email, name: nameFromEmail(email), passwordHash: await hashPassword(password) },
+    });
+    setSessionCookie(res, user.id);
+    res.status(201).json({ user: toPublicUser(user) });
+  });
+
+  router.post("/login", limitAuth, async (req, res) => {
+    const credentials = readCredentials(req.body);
+    if (!credentials || credentials.password.length > MAX_PASSWORD_LENGTH) {
+      res.status(401).json({ error: ERRORS.badCredentials });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({ where: { email: credentials.email } });
+    const valid = await verifyPassword(credentials.password, user?.passwordHash ?? null);
+    if (!user || !valid) {
+      res.status(401).json({ error: ERRORS.badCredentials });
+      return;
+    }
+    setSessionCookie(res, user.id);
+    res.json({ user: toPublicUser(user) });
+  });
+
+  router.get("/me", async (req, res) => {
+    const userId = sessionUserId(req);
+    const user = userId ? await prisma.user.findUnique({ where: { id: userId } }) : null;
+    res.json({ user: user ? toPublicUser(user) : null });
+  });
+
+  router.patch(
+    "/me",
+    requireSession,
+    rateLimitByUser(ACCOUNT_RATE_LIMIT),
+    async (req, res) => {
+      const user = await prisma.user.findUnique({ where: { id: res.locals.userId } });
+      if (!user) {
+        res.status(401).json({ error: ERRORS.notSignedIn });
+        return;
+      }
+
+      const result = buildProfileUpdate(user, req.body ?? {});
+      if ("error" in result) {
+        const premium = result.error === "premium";
+        res
+          .status(premium ? 403 : 400)
+          .json({ error: premium ? ERRORS.premiumRequired : ERRORS.invalidProfile });
+        return;
+      }
+
+      const updated = await prisma.user.update({
+        where: { id: user.id },
+        data: result.data,
+      });
+      res.json({ user: toPublicUser(updated) });
+    },
+  );
+
+  router.post("/logout", (_req, res) => {
+    clearSessionCookie(res);
+    res.json({ ok: true });
+  });
+
+  return router;
+}

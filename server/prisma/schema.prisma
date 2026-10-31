@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  COUPLE
+}
+
+enum ShowMe {
+  EVERYONE
+  WOMEN
+  MEN
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum ReportReason {
+  INAPPROPRIATE
+  HARASSMENT
+  UNDERAGE
+}
+
+model User {
+  id           String    @id @default(cuid())
+  googleId     String?   @unique
+  email        String    @unique
+  passwordHash String?
+  name         String
+  gender       Gender    @default(MALE)
+  showMe       ShowMe    @default(EVERYONE)
+  hd           Boolean   @default(false)
+  premiumUntil DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  friendshipsSent     Friendship[] @relation("Requester")
+  friendshipsReceived Friendship[] @relation("Addressee")
+  reportsFiled        Report[]     @relation("Reporter")
+  reportsReceived     Report[]     @relation("Reported")
+  blocksMade          Block[]      @relation("Blocker")
+  blocksReceived      Block[]      @relation("Blocked")
+}
+
+model Friendship {
+  id          String           @id @default(cuid())
+  requesterId String
+  addresseeId String
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  requester User @relation("Requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("Addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String?
+  reportedId String?
+  roomId     String
+  reason     ReportReason
+  createdAt  DateTime     @default(now())
+
+  reporter User? @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  reported User? @relation("Reported", fields: [reportedId], references: [id], onDelete: SetNull)
+
+  @@index([reportedId])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}

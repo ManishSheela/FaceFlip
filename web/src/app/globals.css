@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #111111;
+  --color-ink-soft: #55524c;
+  --color-muted: #75716b;
+  --color-subtle: #8a867f;
+  --color-faint: #a8a49c;
+  --color-disabled: #cfcbc3;
+  --color-canvas: #f5f4f1;
+  --color-paper: #fafaf9;
+  --color-hover: #eceae5;
+  --color-chip: #f0eee9;
+  --color-line: #e7e5e0;
+  --color-edge: #dad7d0;
+  --color-brand: #0e3b34;
+  --color-brand-hover: #145248;
+  --color-lime: #c8f169;
+  --color-lime-hover: #d6f58a;
+  --color-lime-tint: #e9f8c0;
+  --color-cream: #fff6e5;
+  --color-mint: #cfe3d8;
+  --color-danger: #e5484d;
+  --color-danger-tint: #ffe4e4;
+  --color-online: #34c77b;
+  --color-live: #7df0a5;
+  --color-male: #3b82f6;
+  --color-female: #ec4899;
+  --color-self-off: #1a1917;
+
+  --animate-slide-in: nf-slide 0.25s ease-out;
+  --animate-ring: nf-ring 1.8s ease-out infinite;
+  --animate-ring-late: nf-ring 1.8s ease-out 0.9s infinite;
+}
+
+@keyframes nf-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes nf-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+  }
+  body {
+    margin: 0;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+  }
+  button {
+    cursor: pointer;
+    font: inherit;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}

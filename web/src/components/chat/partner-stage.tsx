@@ -1,0 +1,110 @@
+"use client";
+
+import { COPY, IDLE_STAGE_BACKGROUND } from "@/constants";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import type { CallPhase } from "@/types";
+import { useStream } from "./use-stream";
+
+interface PartnerStageProps {
+	phase: CallPhase;
+	stream: MediaStream | null;
+	chatOpen: boolean;
+	onRetry: () => void;
+}
+
+const HEADING = "m-0 text-[28px] font-extrabold tracking-[-0.035em] sm:text-4xl";
+const CENTERED = "relative flex flex-col items-center gap-2.5 px-5 text-center";
+
+function Radar({ title, subtitle }: { title: string; subtitle: string }) {
+	return (
+		<div className={CENTERED}>
+			<div className="relative mb-[22px] h-[110px] w-[110px]">
+				<span className="absolute inset-0 animate-ring rounded-full border-2 border-white" />
+				<span className="absolute inset-0 animate-ring-late rounded-full border-2 border-white" />
+				<span className="absolute inset-[33px] rounded-[22px] bg-lime" />
+			</div>
+			<h2 className={HEADING}>{title}</h2>
+			<p className="m-0 text-[15px] opacity-75">{subtitle}</p>
+		</div>
+	);
+}
+
+function ProblemNotice({
+	title,
+	subtitle,
+	action,
+	onAction,
+}: {
+	title: string;
+	subtitle: string;
+	action: string;
+	onAction: () => void;
+}) {
+	return (
+		<div className={CENTERED}>
+			<span className="flex h-12 w-12 items-center justify-center rounded-full bg-danger text-[22px] font-extrabold">
+				!
+			</span>
+			<h2 className={HEADING}>{title}</h2>
+			<p className="m-0 max-w-sm text-[15px] opacity-75">{subtitle}</p>
+			<Button variant="lime" size="md" className="mt-2.5" onClick={onAction}>
+				{action}
+			</Button>
+		</div>
+	);
+}
+
+export function PartnerStage({ phase, stream, chatOpen, onRetry }: PartnerStageProps) {
+	const videoRef = useStream(stream);
+	const connected = phase === "connected";
+
+	return (
+		<div
+			className={cn(
+				"absolute inset-0 flex items-center justify-center text-white",
+				chatOpen && "max-lg:bottom-[46%] lg:right-[360px]",
+			)}
+			style={{ background: IDLE_STAGE_BACKGROUND }}
+		>
+			<video
+				ref={videoRef}
+				autoPlay
+				playsInline
+				className="absolute inset-0 h-full w-full object-cover"
+				style={{ visibility: connected ? "visible" : "hidden" }}
+			/>
+
+			{phase === "media" && (
+				<Radar title={COPY.chat.mediaTitle} subtitle={COPY.chat.mediaSub} />
+			)}
+			{phase === "searching" && (
+				<Radar title={COPY.chat.searching} subtitle={COPY.chat.searchingSub} />
+			)}
+			{phase === "connecting" && (
+				<Radar title={COPY.chat.found} subtitle={COPY.chat.connectingSub} />
+			)}
+			{phase === "blocked" && (
+				<ProblemNotice
+					title={COPY.chat.blockedTitle}
+					subtitle={COPY.chat.blockedSub}
+					action={COPY.chat.tryAgain}
+					onAction={onRetry}
+				/>
+			)}
+			{phase === "offline" && (
+				<ProblemNotice
+					title={COPY.chat.connectionLost}
+					subtitle={COPY.chat.connectionLostSub}
+					action={COPY.chat.reconnect}
+					onAction={onRetry}
+				/>
+			)}
+			{phase === "left" && (
+				<p className="relative m-0 rounded-[20px] bg-black/45 px-6 py-3.5 text-base font-semibold">
+					{COPY.chat.partnerLeft}
+				</p>
+			)}
+		</div>
+	);
+}
