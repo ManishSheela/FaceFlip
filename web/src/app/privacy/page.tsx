@@ -27,7 +27,11 @@ export default function PrivacyPage() {
 			<h2>What we do not store</h2>
 			<ul>
 				<li>Video and audio are sent directly between you and your partner and are not recorded.</li>
-				<li>Text chat messages are relayed and not stored.</li>
+				<li>
+					Text chat messages are relayed and not stored, with one exception: if someone reports
+					a conversation, the last 30 messages are saved with the report so we can review it.
+					They are deleted after 30 days.
+				</li>
 			</ul>
 
 			<h2>Cookies</h2>

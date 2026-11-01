@@ -6,7 +6,7 @@ import {
   REMATCH_COOLDOWN_MS,
 } from "../config.ts";
 import { MatchQueue, type QueueEntry } from "../matching/queue.ts";
-import { RoomRegistry } from "../matching/rooms.ts";
+import { RoomRegistry, type TranscriptLine } from "../matching/rooms.ts";
 
 export interface SessionData {
   userId: string | null;
@@ -17,7 +17,7 @@ export interface SessionData {
   blockedSocketIds: Set<string>;
   avoidSocketId: string | null;
   avoidUntil: number;
-  lastRoom: { roomId: string; partner: QueueEntry } | null;
+  lastRoom: { roomId: string; partner: QueueEntry; transcript: TranscriptLine[] } | null;
 }
 
 function toQueueEntry(socket: Socket): QueueEntry {
@@ -93,14 +93,14 @@ export function createMatchmaker(io: Server) {
       Object.assign(self, {
         avoidSocketId: partner.socketId,
         avoidUntil,
-        lastRoom: { roomId: room.roomId, partner },
+        lastRoom: { roomId: room.roomId, partner, transcript: room.transcript },
       });
     }
     if (other) {
       Object.assign(other, {
         avoidSocketId: socketId,
         avoidUntil,
-        lastRoom: { roomId: room.roomId, partner: member },
+        lastRoom: { roomId: room.roomId, partner: member, transcript: room.transcript },
       });
     }
 
@@ -123,6 +123,7 @@ export function createMatchmaker(io: Server) {
     sessionOf,
     roomOf: (socketId: string) => rooms.roomOf(socketId),
     partnerOf: (socketId: string) => rooms.partnerOf(socketId),
+    recordMessage: (socketId: string, text: string) => rooms.record(socketId, text),
     stats: () => ({ waiting: queue.size, activeRooms: rooms.size })
   };
 }

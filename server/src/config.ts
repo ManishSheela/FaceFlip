@@ -51,6 +51,11 @@ export const MAX_SOCKET_PAYLOAD_BYTES = 64 * 1024;
 export const REMATCH_COOLDOWN_MS = 10_000;
 export const QUEUE_SWEEP_INTERVAL_MS = 2_000;
 
+// Last chat messages kept with a report so a reviewer can see what was said.
+export const MAX_EVIDENCE_MESSAGES = 30;
+export const EVIDENCE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+export const EVIDENCE_CLEANUP_INTERVAL_MS = 6 * 60 * 60 * 1000;
+
 export const REPORT_BAN_THRESHOLD = 3;
 export const REPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
 export const BAN_DURATION_MS = 24 * 60 * 60 * 1000;
@@ -62,6 +67,9 @@ export const REFERRAL_COOKIE = "newfaces_ref";
 
 export const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 export const RESET_PATH = "/reset-password";
+export const VERIFY_PATH = "/verify-email";
+export const VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+export const VERIFY_RESEND_RATE_LIMIT = { max: 3, windowMs: 60 * 60_000 };
 export const FORGOT_IP_RATE_LIMIT = { max: 10, windowMs: 60 * 60_000 };
 export const FORGOT_EMAIL_RATE_LIMIT = { max: 3, windowMs: 60 * 60_000 };
 
@@ -105,6 +113,7 @@ export const ERRORS = {
   invalidEmail: "Enter a valid email address.",
   weakPassword: `Password needs ${MIN_PASSWORD_LENGTH}+ characters.`,
   emailTaken: "An account with this email already exists.",
+  invalidVerifyLink: "This verification link is invalid or has expired.",
   invalidResetLink: "This reset link is invalid or has expired.",
   badCredentials: "Incorrect email or password.",
   premiumRequired: "This is a Premium feature.",

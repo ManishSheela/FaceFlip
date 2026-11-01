@@ -1,8 +1,16 @@
 # Deploying newfaces
 
-One small VPS (2 vCPU / 2 GB RAM is plenty for ~500 users) runs everything with Docker Compose: web, API, Postgres, a TURN relay and Caddy (automatic HTTPS).
+One small server runs everything with Docker Compose: web, API, a TURN relay (coturn) and Caddy (automatic HTTPS). The database is **Neon** (hosted Postgres), so losing the server never loses user data. A 2 vCPU / 2 GB server is plenty for ~1000 users.
 
-## 1. DNS
+Free option: Oracle Cloud "Always Free" ARM server (see the end of this file). Any VPS works.
+
+## 1. Before you start
+
+- A domain you control.
+- A Neon project (Postgres). Copy the **pooled** connection string and keep `?sslmode=require` on the end.
+- (Optional but recommended) a [Resend](https://resend.com) account for password-reset email, and a Google OAuth client for Google sign-in.
+
+## 2. DNS
 
 Point these A records at the server's public IP. Leave them **DNS only** (no Cloudflare proxy) so WebSockets and TURN work:
 
@@ -12,19 +20,22 @@ Point these A records at the server's public IP. Leave them **DNS only** (no Clo
 
 The web app and API must share a parent domain (`example.com` / `api.example.com`) so the sign-in cookie is sent to the API.
 
-## 2. Firewall
+## 3. Server and firewall
 
-Open: `80/tcp`, `443/tcp`, `3478/tcp`, `3478/udp`, `49160-49200/udp`.
+- SSH keys only; disable password login. Turn on automatic security updates.
+- Install Docker and the Compose plugin.
+- Open `22/tcp`, `80/tcp`, `443/tcp`, `3478/tcp`, `3478/udp` and `49160-49200/udp`. On cloud providers do this in **both** the provider's network rules and the machine's own firewall.
 
-## 3. Configure
+## 4. Configure
 
 ```bash
+git clone <your repo> newfaces && cd newfaces
 cp .env.example .env
 ```
 
-Fill in `APP_DOMAIN`, `PUBLIC_IP` and these secrets (each `openssl rand -hex 32`): `POSTGRES_PASSWORD`, `JWT_SECRET`, `TURN_SECRET`.
+Fill in `.env`: `APP_DOMAIN`, `PUBLIC_IP`, `PRIVATE_IP`, `DATABASE_URL`, `EMAIL_FROM`, and the optional keys. Generate `JWT_SECRET` and `TURN_SECRET` with `openssl rand -hex 32`. Never reuse development secrets, and never commit `.env`.
 
-## 4. Password reset emails
+## 5. Password reset emails
 
 Forgot-password sends an email with a link that works for 60 minutes.
 
@@ -34,7 +45,7 @@ Forgot-password sends an email with a link that works for 60 minutes.
 
 Without `RESEND_API_KEY` no email is sent: in development the link is printed in the server log, and in production a "RESEND_API_KEY is not set" error is logged. Resend only delivers to your own address until the domain is verified.
 
-## 5. Google sign-in (optional)
+## 6. Google sign-in (optional)
 
 In Google Cloud Console, create an OAuth client (Web application):
 
@@ -43,22 +54,32 @@ In Google Cloud Console, create an OAuth client (Web application):
 
 Put the client ID and secret in `.env`.
 
-## 6. Start
+## 7. Start
 
 ```bash
 docker compose up -d --build
 ```
 
-The API applies database migrations on every start. Check `https://api.example.com/health`.
+The API applies database migrations on every start. Check `https://api.example.com/health`, then `docker compose ps` (everything should be `healthy`).
 
-Test TURN once with <https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/>: add `turn:turn.example.com:3478`, a username/credential generated from `TURN_SECRET` (or temporarily test with a static user), and look for a `relay` candidate.
+Test TURN once with <https://webrtc.github.io/samples/src/content/peerconnection/trickle-ice/>: add `turn:turn.example.com:3478` with a username and credential generated from `TURN_SECRET`, and look for a `relay` candidate.
+
+## 8. Check before announcing
+
+- Sign up, log in, and run forgot-password with a real email.
+- Google sign-in.
+- A video call between a phone on mobile data and a laptop on Wi-Fi.
+- `cd server && npm run make-admin -- you@example.com`, then open `/admin`.
+- Load test from your own computer: `cd server && npm run load-test -- --url https://api.example.com --clients 500 --seconds 60`. It simulates guests searching, chatting and skipping, and prints how long matching takes. Run it before launch, never at a server you don't own.
 
 ## Operations
 
-- **Backups:** `./scripts/backup.sh` writes a compressed dump to `backups/`. Run it daily from cron and copy the folder off the server.
-- **Monitoring:** point an uptime monitor (UptimeRobot, BetterStack) at `https://api.example.com/health`. It returns 503 when the database is unreachable.
-- **Logs:** `docker compose logs -f server`.
-- **Update:** `git pull && docker compose up -d --build`.
+- **Uptime:** point an uptime monitor (UptimeRobot, BetterStack) at `https://api.example.com/health`. It returns 503 when the database is unreachable.
+- **Logs:** `docker compose logs -f server`. Each container keeps at most 30 MB of logs.
+- **Update:** `git pull && docker compose up -d --build`. Expect a few seconds of downtime and every call reconnecting, so deploy at quiet hours.
+- **Rollback:** `git checkout <previous commit>` then the same command.
+- **Backups:** Neon keeps point-in-time history (check it is enabled on your plan). `./scripts/backup.sh` writes an extra dump you hold yourself.
+- **Checks on every push:** `.github/workflows/ci.yml` runs the server type check and tests and the web build.
 
 ## Moderation
 
@@ -85,6 +106,23 @@ Ban keys (shown on each card) look like `user:<id>` or `ip:<hash>`.
 A signed-in user gets an invite link (`https://example.com/?ref=<code>`). When a friend signs up through it (email or Google), both get 48 hours of Premium, stacked on any Premium they already have. Each person can be rewarded for at most 10 friends. Change `REFERRAL_REWARD_HOURS` and `MAX_REWARDED_REFERRALS` in `server/src/config.ts`.
 
 Emails are not verified yet, so someone can create fake accounts to farm hours. The 10-friend cap limits the damage; add email verification before raising it.
+
+## Oracle Cloud free ARM server
+
+The Always Free tier allows an Ampere A1 machine (up to 4 CPUs and 24 GB RAM) with about 10 TB of outbound traffic a month, which is far more than ~1000 users need. Check Oracle's current limits.
+
+- Create the instance with the Ubuntu ARM image. Docker and every image used here support ARM.
+- "Out of host capacity" is common in popular regions: retry later or try another availability domain. The region cannot be changed afterwards (for India, pick Mumbai or Hyderabad).
+- Upgrade the account to Pay As You Go. It still costs nothing within the free limits and reduces the chance of an idle instance being reclaimed.
+- Reserve a fixed public IP and use it as `PUBLIC_IP`. `PRIVATE_IP` is the address from `ip addr` (usually `10.x.x.x`).
+- Open the ports in the VCN security list **and** on the machine. Ubuntu images block most ports with iptables by default:
+
+  ```bash
+  sudo iptables -I INPUT -p tcp -m multiport --dports 80,443,3478 -j ACCEPT
+  sudo iptables -I INPUT -p udp -m multiport --dports 3478,49160:49200 -j ACCEPT
+  sudo apt-get install -y iptables-persistent && sudo netfilter-persistent save
+  ```
+- It is a single machine. Keep a $5-6 VPS in mind as a fallback; the same compose file works there.
 
 ## Scaling note
 

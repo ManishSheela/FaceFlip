@@ -25,6 +25,11 @@ enum FriendshipStatus {
   DECLINED
 }
 
+enum EmailTokenKind {
+  RESET
+  VERIFY
+}
+
 enum ReportStatus {
   OPEN
   DISMISSED
@@ -38,20 +43,22 @@ enum ReportReason {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  googleId     String?   @unique
-  email        String    @unique
-  passwordHash String?
-  name         String
-  gender       Gender    @default(MALE)
-  showMe       ShowMe    @default(EVERYONE)
-  hd           Boolean   @default(false)
-  premiumUntil DateTime?
-  isAdmin      Boolean   @default(false)
-  referralCode String    @unique @default(dbgenerated("substr(md5((random())::text), 1, 8)"))
-  referredById String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id                 String    @id @default(cuid())
+  googleId           String?   @unique
+  email              String    @unique
+  passwordHash       String?
+  name               String
+  gender             Gender    @default(MALE)
+  showMe             ShowMe    @default(EVERYONE)
+  hd                 Boolean   @default(false)
+  premiumUntil       DateTime?
+  isAdmin            Boolean   @default(false)
+  emailVerifiedAt    DateTime?
+  referralRewardedAt DateTime?
+  referralCode       String    @unique @default(dbgenerated("substr(md5((random())::text), 1, 8)"))
+  referredById       String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   referredBy     User?                @relation("Referral", fields: [referredById], references: [id], onDelete: SetNull)
   referrals      User[]               @relation("Referral")
@@ -92,6 +99,7 @@ model Report {
   reportedKey String?
   status      ReportStatus @default(OPEN)
   reviewedAt  DateTime?
+  evidence    Json?
   createdAt   DateTime     @default(now())
 
   reporter User? @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
@@ -131,13 +139,14 @@ model WaitlistEntry {
 }
 
 model PasswordResetToken {
-  id        String   @id @default(cuid())
+  id        String         @id @default(cuid())
   userId    String
-  tokenHash String   @unique
+  tokenHash String         @unique
+  kind      EmailTokenKind @default(RESET)
   expiresAt DateTime
-  createdAt DateTime @default(now())
+  createdAt DateTime       @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
+  @@index([userId, kind])
 }

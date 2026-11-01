@@ -32,6 +32,7 @@ export interface User {
 	hd: boolean;
 	premium: boolean;
 	isAdmin: boolean;
+	emailVerified: boolean;
 	premiumHoursLeft: number;
 	referral: Referral;
 }

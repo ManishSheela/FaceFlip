@@ -62,6 +62,7 @@ export function toPublicUser(user: User, referralsJoined = 0) {
     hd: user.hd,
     premium: isPremium(user),
     isAdmin: user.isAdmin,
+    emailVerified: user.emailVerifiedAt !== null,
     premiumHoursLeft: premiumHoursLeft(user),
     referral: {
       code: user.referralCode,

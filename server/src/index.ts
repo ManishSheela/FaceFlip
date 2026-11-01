@@ -2,8 +2,15 @@ import { createServer } from "node:http";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
-import { CLIENT_ORIGIN, ERRORS, PORT, SENTRY_DSN, TRUST_PROXY } from "./config.ts";
+import {
+  CLIENT_ORIGIN,
+  ERRORS,
+  EVIDENCE_CLEANUP_INTERVAL_MS,
+  PORT,
+  TRUST_PROXY,
+} from "./config.ts";
 import { prisma } from "./db.ts";
+import { deleteExpiredEvidence } from "./moderation.ts";
 import { createRealtimeServer } from "./realtime/server.ts";
 import { createAdminRouter } from "./routes/admin.ts";
 import { createAuthRouter } from "./routes/auth.ts";
@@ -41,6 +48,11 @@ app.use((err: HttpError, _req: Request, res: Response, _next: NextFunction) => {
   if (status >= 500) console.error(err);
   res.status(status).json({ error: status >= 500 ? ERRORS.server : ERRORS.invalidRequest });
 });
+
+const cleanUpEvidence = () =>
+  deleteExpiredEvidence().catch((err) => console.error("Evidence cleanup failed", err));
+void cleanUpEvidence();
+setInterval(cleanUpEvidence, EVIDENCE_CLEANUP_INTERVAL_MS).unref();
 
 process.on("unhandledRejection", (reason) => console.error("Unhandled rejection", reason));
 

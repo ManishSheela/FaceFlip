@@ -78,11 +78,32 @@ function SubjectCard({
 				)}
 			</div>
 
-			<ul className="m-0 mt-3 list-none space-y-1 p-0 text-[13px] text-muted">
+			<ul className="m-0 mt-3 list-none space-y-2 p-0 text-[13px] text-muted">
 				{subject.recent.map((report) => (
 					<li key={report.id}>
 						{REASON_LABELS[report.reason]} · {timeAgo(report.createdAt)}
 						{report.fromGuest && " · from a guest"}
+						{report.evidence.length > 0 && (
+							<details className="mt-1">
+								<summary className="cursor-pointer font-semibold text-ink">
+									Chat ({report.evidence.length} messages)
+								</summary>
+								<ul className="m-0 mt-1.5 list-none space-y-1 rounded-xl bg-canvas p-3 text-ink">
+									{report.evidence.map((line, index) => (
+										<li key={index}>
+											<span
+												className={`mr-1.5 font-bold ${
+													line.from === "reported" ? "text-danger" : "text-muted"
+												}`}
+											>
+												{line.from === "reported" ? "Reported" : "Reporter"}:
+											</span>
+											{line.text}
+										</li>
+									))}
+								</ul>
+							</details>
+						)}
 					</li>
 				))}
 			</ul>

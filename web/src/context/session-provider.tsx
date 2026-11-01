@@ -86,9 +86,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		}
 		if (!result || "error" in result) return result?.error || COPY.auth.failed;
 		setUser(result.user);
-		if (result.referralBonusHours > 0) {
+		if (result.referralPending) {
 			clearStoredReferral();
-			showToast(COPY.landing.referralEarned(result.referralBonusHours));
+			showToast(COPY.auth.verifyToEarn(result.user.referral.rewardHours));
 		}
 		return null;
 	}, [showToast]);

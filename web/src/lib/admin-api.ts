@@ -22,7 +22,13 @@ export interface ReportSubject {
 	reasons: Partial<Record<ReportReasonCode, number>>;
 	latestAt: string;
 	banUntil: string | null;
-	recent: { id: string; reason: ReportReasonCode; createdAt: string; fromGuest: boolean }[];
+	recent: {
+		id: string;
+		reason: ReportReasonCode;
+		createdAt: string;
+		fromGuest: boolean;
+		evidence: { from: "reporter" | "reported"; text: string; at: string }[];
+	}[];
 }
 
 export interface AdminBan {

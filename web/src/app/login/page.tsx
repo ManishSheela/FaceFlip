@@ -1,20 +1,12 @@
 "use client";
 
-import Link from "next/link";
+// Email + password sign-in is switched off for now (Google only). The form is commented
+// out below, and the server routes and /forgot-password, /reset-password pages still exist.
 import { useRouter } from "next/navigation";
-import { use, useState, type FormEvent } from "react";
-import {
-	COPY,
-	EMAIL_PATTERN,
-	LOGIN_ERROR_MESSAGES,
-	MIN_PASSWORD_LENGTH,
-	ROUTES,
-} from "@/constants";
-import { useSession } from "@/context/session-provider";
+import { use } from "react";
+import { COPY, LOGIN_ERROR_MESSAGES, ROUTES } from "@/constants";
 import { googleLoginUrl } from "@/lib/api";
 import { getStoredReferral } from "@/lib/referral";
-import { AUTH_FIELD } from "@/components/auth/field";
-import { Button } from "@/components/ui/button";
 import { BackLink } from "@/components/layout/back-link";
 import { ScreenFrame } from "@/components/layout/screen-frame";
 
@@ -35,36 +27,17 @@ function GoogleMark() {
 
 export default function LoginPage({ searchParams }: LoginPageProps) {
 	const router = useRouter();
-	const { signIn } = useSession();
 	const params = use(searchParams);
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
-	const [error, setError] = useState<string | null>(
+	const error =
 		params.error && Object.hasOwn(LOGIN_ERROR_MESSAGES, params.error)
 			? LOGIN_ERROR_MESSAGES[params.error]
-			: null,
-	);
-	const [submitting, setSubmitting] = useState(false);
-
-	const submit = async (event: FormEvent) => {
-		event.preventDefault();
-		if (!EMAIL_PATTERN.test(email)) return setError(COPY.auth.invalidEmail);
-		if (password.length < MIN_PASSWORD_LENGTH) return setError(COPY.auth.weakPassword);
-
-		setSubmitting(true);
-		const failure = await signIn(email, password);
-		setSubmitting(false);
-		if (failure) setError(failure);
-		else router.push(ROUTES.home);
-	};
+			: null;
 
 	return (
 		<ScreenFrame>
 			<BackLink onClick={() => router.push(ROUTES.home)} />
 			<div className="flex flex-1 items-center justify-center py-4">
-				<form
-					noValidate
-					onSubmit={submit}
+				<div
 					className="flex w-[420px] max-w-full flex-col gap-3.5 rounded-[28px] bg-white p-8 text-ink"
 				>
 					<div>
@@ -87,6 +60,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 						{COPY.auth.google}
 					</a>
 
+					{/* Email + password sign-in (disabled for now):
 					<div className="flex items-center gap-3 text-[13px] font-medium text-muted">
 						<span className="h-px flex-1 bg-line" />
 						{COPY.auth.orEmail}
@@ -119,15 +93,14 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 						{COPY.auth.forgot}
 					</Link>
 
+					*/}
+
 					{error && (
 						<p role="alert" className="m-0 text-center text-sm font-medium text-danger">
 							{error}
 						</p>
 					)}
 
-					<Button type="submit" disabled={submitting}>
-						{COPY.auth.continue}
-					</Button>
 					<button
 						type="button"
 						onClick={() => router.push(ROUTES.home)}
@@ -135,7 +108,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 					>
 						{COPY.auth.guest}
 					</button>
-				</form>
+				</div>
 			</div>
 		</ScreenFrame>
 	);

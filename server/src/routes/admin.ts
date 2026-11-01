@@ -86,6 +86,7 @@ export function createAdminRouter(presence: () => { online: number; waiting: num
             reason: item.reason,
             createdAt: item.createdAt,
             fromGuest: item.reporterId === null,
+            evidence: item.evidence ?? [],
           })),
         };
       })

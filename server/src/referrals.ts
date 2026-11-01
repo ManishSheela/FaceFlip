@@ -15,35 +15,53 @@ export function extendPremium(until: Date | null, now = new Date()): Date {
   return new Date(start + REFERRAL_REWARD_HOURS * HOUR_MS);
 }
 
-// Called once for a brand-new account. Gives the new user and the inviter the reward.
-// Returns false (and changes nothing) for unknown codes, self-referrals, accounts that
-// were already referred, and inviters who reached the reward limit.
-export async function applyReferral(newUserId: string, rawCode: unknown): Promise<boolean> {
+// Remembers who invited a brand-new account. Nothing is paid yet: the reward is given
+// by grantReferralReward once the new user's email is verified.
+export async function recordReferral(newUserId: string, rawCode: unknown): Promise<boolean> {
   const code = normalizeReferralCode(rawCode);
   if (!code) return false;
 
-  const [referrer, newUser] = await Promise.all([
-    prisma.user.findUnique({ where: { referralCode: code } }),
-    prisma.user.findUnique({ where: { id: newUserId } }),
-  ]);
-  if (!referrer || !newUser || referrer.id === newUser.id || newUser.referredById) return false;
+  const referrer = await prisma.user.findUnique({ where: { referralCode: code } });
+  if (!referrer || referrer.id === newUserId) return false;
 
-  const rewarded = await prisma.user.count({ where: { referredById: referrer.id } });
-  if (rewarded >= MAX_REWARDED_REFERRALS) return false;
+  const { count } = await prisma.user.updateMany({
+    where: { id: newUserId, referredById: null },
+    data: { referredById: referrer.id },
+  });
+  return count === 1;
+}
 
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: newUser.id },
-      data: { referredById: referrer.id, premiumUntil: extendPremium(newUser.premiumUntil) },
-    }),
-    prisma.user.update({
-      where: { id: referrer.id },
-      data: { premiumUntil: extendPremium(referrer.premiumUntil) },
-    }),
-  ]);
+// Pays the reward to both people, once, when the invited user has a verified email.
+// Does nothing for unverified users, unreferred users, or inviters at the reward limit.
+export async function grantReferralReward(userId: string): Promise<boolean> {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user?.emailVerifiedAt || !user.referredById || user.referralRewardedAt) return false;
+
+  const referrer = await prisma.user.findUnique({ where: { id: user.referredById } });
+  if (!referrer) return false;
+  if ((await referralsJoined(referrer.id)) >= MAX_REWARDED_REFERRALS) return false;
+
+  const { count } = await prisma.user.updateMany({
+    where: { id: user.id, referralRewardedAt: null },
+    data: { referralRewardedAt: new Date(), premiumUntil: extendPremium(user.premiumUntil) },
+  });
+  if (count !== 1) return false;
+
+  await prisma.user.update({
+    where: { id: referrer.id },
+    data: { premiumUntil: extendPremium(referrer.premiumUntil) },
+  });
   return true;
 }
 
+export async function markEmailVerified(userId: string): Promise<void> {
+  await prisma.user.updateMany({
+    where: { id: userId, emailVerifiedAt: null },
+    data: { emailVerifiedAt: new Date() },
+  });
+}
+
+// Friends who joined and verified, i.e. who have been rewarded.
 export async function referralsJoined(userId: string): Promise<number> {
-  return prisma.user.count({ where: { referredById: userId } });
+  return prisma.user.count({ where: { referredById: userId, referralRewardedAt: { not: null } } });
 }

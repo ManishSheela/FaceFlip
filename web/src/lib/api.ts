@@ -20,7 +20,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
 }
 
 export type AuthResult =
-	| { user: User; referralBonusHours: number }
+	| { user: User; referralPending: boolean }
 	| { error: string; status: number };
 
 async function authenticate(
@@ -39,10 +39,10 @@ async function authenticate(
 		const body = (await response.json()) as {
 			user?: User;
 			error?: string;
-			referralBonusHours?: number;
+			referralPending?: boolean;
 		};
 		if (response.ok && body.user) {
-			return { user: body.user, referralBonusHours: body.referralBonusHours ?? 0 };
+			return { user: body.user, referralPending: body.referralPending ?? false };
 		}
 		return { error: body.error ?? "", status: response.status };
 	} catch (err) {
@@ -73,6 +73,14 @@ export const api = {
 
 	forgotPassword(email: string) {
 		return postAuth<{ ok: boolean }>("/auth/forgot", { email });
+	},
+
+	verifyEmail(token: string) {
+		return postAuth<{ ok: boolean; referralBonusHours: number }>("/auth/verify", { token });
+	},
+
+	resendVerification() {
+		return postAuth<{ ok: boolean }>("/auth/verify/resend", {});
 	},
 
 	resetPassword(token: string, password: string) {

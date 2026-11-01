@@ -1,6 +1,7 @@
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { LandingNav } from "@/components/landing/landing-nav";
 import { ReferralSection } from "@/components/landing/referral-section";
+import { VerifyBanner } from "@/components/landing/verify-banner";
 import { PerksAndPricing } from "@/components/landing/perks-and-pricing";
 import { StartCard } from "@/components/landing/start-card";
 import { Container } from "@/components/layout/container";
@@ -12,6 +13,7 @@ export default function HomePage() {
 	return (
 		<div className="flex min-h-dvh flex-col bg-brand text-cream">
 			<LandingNav />
+			<VerifyBanner />
 			<div className="overflow-hidden px-5 sm:px-12">
 				<Container className="relative flex flex-col">
 					<Stickers layout="scatter" />

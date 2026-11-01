@@ -108,6 +108,7 @@ export function registerHandlers(socket: Socket, matches: Matchmaker, on: Regist
 
     const trimmed = text.trim().slice(0, MAX_CHAT_LENGTH);
     if (trimmed) {
+      matches.recordMessage(socket.id, trimmed);
       socket.to(partner.socketId).emit("chat:message", { id: randomUUID(), text: trimmed });
     }
   });
@@ -117,6 +118,13 @@ export function registerHandlers(socket: Socket, matches: Matchmaker, on: Regist
     const roomId = matches.roomOf(socket.id)?.roomId ?? session.lastRoom?.roomId;
     const partner = matches.partnerOf(socket.id) ?? session.lastRoom?.partner;
     if (!roomId || !partner) return { ok: false };
+
+    const transcript = matches.roomOf(socket.id)?.transcript ?? session.lastRoom?.transcript ?? [];
+    const evidence = transcript.map((line) => ({
+      from: line.socketId === socket.id ? "reporter" : "reported",
+      text: line.text,
+      at: new Date(line.at).toISOString(),
+    }));
 
     const block = payload?.block === true;
     const other = matches.sessionOf(partner.socketId);
@@ -133,6 +141,7 @@ export function registerHandlers(socket: Socket, matches: Matchmaker, on: Regist
         reportedKey: subjectKey(partner),
         roomId,
         reason: toReportReason(payload?.reason),
+        evidence,
       }),
       block && session.userId && partner.userId
         ? saveBlock(session.userId, partner.userId)

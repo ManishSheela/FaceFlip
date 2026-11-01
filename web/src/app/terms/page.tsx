@@ -36,7 +36,7 @@ export default function TermsPage() {
 			<p>
 				Video and audio are sent directly between browsers and are not recorded or stored by
 				newfaces. Text chat messages are passed through our server to your partner and are not
-				stored. Reports store only who reported whom, the reason and the time.
+				stored. When you report a conversation, the reason, the time and the last 30 messages are saved for review and the messages are deleted after 30 days.
 			</p>
 
 			<h2>No warranty</h2>

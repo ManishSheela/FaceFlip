@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate deploy",
     "postinstall": "prisma generate",
-    "make-admin": "node src/scripts/make-admin.ts"
+    "make-admin": "node src/scripts/make-admin.ts",
+    "load-test": "node scripts/load-test.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.1",
@@ -31,6 +32,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
+    "socket.io-client": "^4.8.4",
     "typescript": "^6.0.3"
   }
 }

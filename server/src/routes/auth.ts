@@ -30,12 +30,24 @@ import {
   MIN_PASSWORD_LENGTH,
   REFERRAL_COOKIE,
   REFERRAL_REWARD_HOURS,
+  VERIFY_RESEND_RATE_LIMIT,
 } from "../config.ts";
 import { prisma } from "../db.ts";
 import { hashPassword, verifyPassword } from "../passwords.ts";
-import { consumeResetToken, createResetToken, sendResetEmail } from "../password-reset.ts";
+import {
+  consumeToken,
+  createToken,
+  sendResetEmail,
+  sendVerificationEmail,
+} from "../email-tokens.ts";
 import { createRateLimiter, rateLimitByIp, rateLimitByUser } from "../rate-limit.ts";
-import { applyReferral, normalizeReferralCode, referralsJoined } from "../referrals.ts";
+import {
+  grantReferralReward,
+  markEmailVerified,
+  normalizeReferralCode,
+  recordReferral,
+  referralsJoined,
+} from "../referrals.ts";
 
 interface Credentials {
   email: string;
@@ -65,6 +77,12 @@ async function findOrCreateGoogleUser(profile: GoogleProfile) {
 }
 
 const referralCookie = { httpOnly: true, sameSite: "lax", secure: IS_PRODUCTION, path: OAUTH_CALLBACK_PATH, maxAge: OAUTH_STATE_MAX_AGE_MS } as const;
+
+function queueVerificationEmail(userId: string, email: string): void {
+  createToken(userId, "VERIFY")
+    .then((token) => sendVerificationEmail(email, token))
+    .catch((err) => console.error("Verification email failed", err));
+}
 
 export function createAuthRouter() {
   const router = Router();
@@ -102,7 +120,10 @@ export function createAuthRouter() {
     try {
       const profile = await exchangeCodeForProfile(code);
       const { user, created } = await findOrCreateGoogleUser(profile);
-      const rewarded = created && (await applyReferral(user.id, referralCode));
+      // Google has already verified this email address.
+      await markEmailVerified(user.id);
+      if (created) await recordReferral(user.id, referralCode);
+      const rewarded = await grantReferralReward(user.id);
       setSessionCookie(res, user.id);
       const bonus = rewarded ? `?referral=${REFERRAL_REWARD_HOURS}` : "";
       res.redirect(`${CLIENT_ORIGIN}${AFTER_LOGIN_PATH}${bonus}`);
@@ -135,15 +156,10 @@ export function createAuthRouter() {
     const user = await prisma.user.create({
       data: { email, name: nameFromEmail(email), passwordHash: await hashPassword(password) },
     });
-    const rewarded = await applyReferral(user.id, (req.body as { ref?: unknown })?.ref);
-    const fresh = rewarded
-      ? ((await prisma.user.findUnique({ where: { id: user.id } })) ?? user)
-      : user;
+    const referralPending = await recordReferral(user.id, (req.body as { ref?: unknown })?.ref);
+    queueVerificationEmail(user.id, email);
     setSessionCookie(res, user.id);
-    res.status(201).json({
-      user: toPublicUser(fresh),
-      referralBonusHours: rewarded ? REFERRAL_REWARD_HOURS : 0,
-    });
+    res.status(201).json({ user: toPublicUser(user), referralPending });
   });
 
   router.post("/login", limitAuth, async (req, res) => {
@@ -174,7 +190,7 @@ export function createAuthRouter() {
     if (allowForgotEmail(email)) {
       try {
         const user = await prisma.user.findUnique({ where: { email } });
-        if (user) await sendResetEmail(email, await createResetToken(user.id));
+        if (user) await sendResetEmail(email, await createToken(user.id, "RESET"));
       } catch (err) {
         console.error("Password reset email failed", err);
       }
@@ -193,17 +209,39 @@ export function createAuthRouter() {
       return;
     }
 
-    const userId = await consumeResetToken(token);
+    const userId = await consumeToken(token, "RESET");
     if (!userId) {
       res.status(400).json({ error: ERRORS.invalidResetLink });
       return;
     }
-    const user = await prisma.user.update({
+    await prisma.user.update({
       where: { id: userId },
       data: { passwordHash: await hashPassword(password) },
     });
+    // Following the emailed link proves the person controls this address.
+    await markEmailVerified(userId);
+    await grantReferralReward(userId);
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
     setSessionCookie(res, user.id);
     res.json({ user: toPublicUser(user, await referralsJoined(user.id)) });
+  });
+
+  router.post("/verify", limitAuth, async (req, res) => {
+    const token = (req.body as { token?: unknown } | undefined)?.token;
+    const userId = typeof token === "string" ? await consumeToken(token, "VERIFY") : null;
+    if (!userId) {
+      res.status(400).json({ error: ERRORS.invalidVerifyLink });
+      return;
+    }
+    await markEmailVerified(userId);
+    const rewarded = await grantReferralReward(userId);
+    res.json({ ok: true, referralBonusHours: rewarded ? REFERRAL_REWARD_HOURS : 0 });
+  });
+
+  router.post("/verify/resend", requireSession, rateLimitByUser(VERIFY_RESEND_RATE_LIMIT), async (_req, res) => {
+    const user = await prisma.user.findUnique({ where: { id: res.locals.userId } });
+    if (user && !user.emailVerifiedAt) queueVerificationEmail(user.id, user.email);
+    res.json({ ok: true });
   });
 
   router.get("/me", async (req, res) => {

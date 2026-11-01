@@ -1,13 +1,14 @@
 import { createHmac } from "node:crypto";
 import {
   BAN_DURATION_MS,
+  EVIDENCE_RETENTION_MS,
   JWT_SECRET,
   REPORT_BAN_THRESHOLD,
   REPORT_REASONS,
   REPORT_WINDOW_MS,
 } from "./config.ts";
 import { prisma } from "./db.ts";
-import type { ReportReason } from "./generated/prisma/client.ts";
+import { Prisma, type ReportReason } from "./generated/prisma/client.ts";
 
 type PublicReason = (typeof REPORT_REASONS)[number];
 
@@ -31,6 +32,17 @@ export async function findBlockedUserIds(userId: string): Promise<string[]> {
   return blocks.map((block) =>
     block.blockerId === userId ? block.blockedId : block.blockerId,
   );
+}
+
+// Chat evidence is only kept long enough to review; the report itself stays.
+export async function deleteExpiredEvidence() {
+  await prisma.report.updateMany({
+    where: {
+      createdAt: { lt: new Date(Date.now() - EVIDENCE_RETENTION_MS) },
+      evidence: { not: Prisma.DbNull },
+    },
+    data: { evidence: Prisma.DbNull },
+  });
 }
 
 export function userKey(userId: string): string {
@@ -71,6 +83,7 @@ export async function saveReport(report: {
   reportedKey: string;
   roomId: string;
   reason: ReportReason;
+  evidence: { from: string; text: string; at: string }[];
 }) {
   await prisma.report.create({ data: report });
 
