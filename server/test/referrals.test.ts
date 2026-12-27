@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { extendPremium, normalizeReferralCode } from "../src/referrals.ts";
+
+// Configure the service before importing it; these unit tests never query the database.
+process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/newfaces_test";
+process.env.JWT_SECRET ??= "test-secret";
+
+const { extendPremium, normalizeReferralCode } = await import("../src/referrals.ts");
 
 const HOUR_MS = 60 * 60 * 1000;
 
